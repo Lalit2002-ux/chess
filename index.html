@@ -65,6 +65,11 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
 #log div.me{align-self:flex-end;background:var(--accent);color:#fff}
 #say{display:flex;gap:8px}
 #msg{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 10px;border:1px solid #d3d8de;border-radius:6px}
+#talk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--muted)}
+#hear[hidden]{display:none}
+#mic.on{background:#c0392b;border-color:#c0392b;color:#fff}
+#voiceNote{flex-basis:100%}
+#voiceNote:empty{display:none}
 </style>
 </head>
 <body>
@@ -92,6 +97,8 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
       </div>
     </div>
     <div class="card" id="chat" hidden><h1>Chat</h1>
+      <div id="talk"><button id="mic" type="button">Turn on mic</button><button id="hear" type="button" hidden>Tap to hear friend</button><span id="voiceNote"></span></div>
+      <audio id="voice" autoplay playsinline></audio>
       <div id="log" aria-live="polite"></div>
       <form id="say"><input id="msg" maxlength="300" autocomplete="off" placeholder="Type a message"><button id="sendMsg">Send</button></form>
     </div>
@@ -406,7 +413,67 @@ $("say").onsubmit = e => {
   $("msg").value = "";
 };
 
+// ---------- Voice: each side sends its own microphone while it is switched on ----------
+let micStream = null, micCall = null, friendCall = null, micBusy = false;
+const note = text => $("voiceNote").textContent = text;
+
+function showMic() {
+  $("mic").textContent = micStream ? "Turn off mic" : "Turn on mic";
+  $("mic").className = micStream ? "on" : "";
+  $("mic").disabled = micBusy || !connected();
+}
+
+function stopMic() {
+  if (micCall) micCall.close();
+  if (micStream) micStream.getTracks().forEach(t => t.stop());   // releases the microphone
+  micCall = micStream = null;
+  showMic();
+}
+
+function stopFriendVoice() {
+  if (friendCall) friendCall.close();
+  friendCall = null;
+  $("voice").srcObject = null;
+  $("hear").hidden = true;
+}
+
+async function toggleMic() {
+  if (micStream) { stopMic(); send({ t: "mic", on: false }); note(""); return; }
+  if (!navigator.mediaDevices?.getUserMedia) return note("This browser can't use the mic here. Open the https website.");
+  const link = conn;
+  micBusy = true; showMic(); note("");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (conn !== link || !connected()) stream.getTracks().forEach(t => t.stop());
+    else {
+      micStream = stream;
+      micCall = peer.call(conn.peer, stream);
+      send({ t: "mic", on: true });
+    }
+  } catch (e) {
+    note(e.name === "NotAllowedError" ? "Mic is blocked. Allow it in your browser's site settings." :
+         e.name === "NotFoundError" ? "No microphone found." : "Couldn't start the mic.");
+  }
+  micBusy = false; showMic();
+}
+
+function takeCall(call) {
+  if (!conn || call.peer !== conn.peer) return call.close();     // only the person you're playing
+  stopFriendVoice();
+  friendCall = call;
+  call.on("stream", stream => {
+    if (friendCall !== call) return;
+    $("voice").srcObject = stream;
+    $("voice").play().catch(() => $("hear").hidden = false);     // browser blocked autoplay
+  });
+  call.answer();
+}
+
+$("mic").onclick = toggleMic;
+$("hear").onclick = () => $("voice").play().then(() => $("hear").hidden = true, () => {});
+
 function leave() {
+  stopMic(); stopFriendVoice(); note("");
   const old = peer;
   peer = conn = role = null;
   if (old) old.destroy();
@@ -417,6 +484,7 @@ function openPeer(id) {
   if (typeof Peer === "undefined") { say("Online play couldn't load. Check your internet and open the downloaded file."); return false; }
   peer = new Peer(id, window.PEER_OPTIONS);
   const mine = peer;
+  mine.on("call", takeCall);
   mine.on("error", e => {
     if (peer !== mine) return;
     say(e.type === "peer-unavailable" ? "No game found with that code." :
@@ -486,6 +554,11 @@ function startOnline() {                                  // host decides colour
 function receive(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.t === "bye") return lost();
+  if (msg.t === "mic") {
+    if (!msg.on) stopFriendVoice();
+    note(msg.on ? "Your friend's mic is on." : "");
+    return;
+  }
   if (msg.t === "chat" && typeof msg.text === "string") { addChat(msg.text.slice(0, 300), false); beep(660); return; }
   if (msg.t === "start" && role === "guest" && ["w", "b"].includes(msg.color) && [0, 180, 300, 600, 1800].includes(msg.time)) {
     $("color").value = msg.color; $("time").value = msg.time;
@@ -663,6 +736,7 @@ function render() {
   $("online").hidden = !net;
   $("chat").hidden = !net;
   $("msg").disabled = $("sendMsg").disabled = !connected();
+  showMic();
   $("undo").disabled = net;
   $("level").disabled = opts.mode !== "ai";
   $("new").disabled = net && !(role === "host" && connected());
