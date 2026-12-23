@@ -87,7 +87,7 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
       <div id="online" hidden>
         <button id="host">Create game</button>
         <div class="join"><input id="code" maxlength="5" placeholder="Room code" autocomplete="off"><button id="join">Join</button></div>
-        <p id="net"></p>
+        <p id="net" role="status"></p>
       </div>
       <label>Your colour <select id="color"><option value="w">White</option><option value="b">Black</option></select></label>
       <label>Level <select id="level"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></label>
@@ -387,11 +387,18 @@ function dropIn() {
 
 // ---------- Online play: a direct browser-to-browser link, found by a room code ----------
 const PREFIX = "lschess64-";
-let peer = null, conn = null, role = null;
+const HEARTBEAT = 1500, LINK_TIMEOUT = 9000, CONNECT_TIMEOUT = 12000;
+const ROOM_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const token = () => Array.from(crypto.getRandomValues(new Uint32Array(4)),
+  part => part.toString(16).padStart(8, "0")).join("");
+let peer = null, conn = null, role = null, roomCode = "", player = null;
+let room = null, game = null, lastAction = null, ready = false, hadLink = false;
+let heard = 0, linkDeadline = 0, peerDeadline = 0;
+let turnStarted = 0, turnClock = 0;
 const online = () => $("mode").value === "online";
-const connected = () => !!(conn && conn.open);
+const connected = () => !!(ready && conn?.open);
 const waitingFriend = () => opts.mode === "online" && (!connected() || state.turn !== opts.color);
-const send = msg => { if (connected()) conn.send(msg); };
+const send = msg => { if (conn?.open) conn.send(msg); };
 const say = (text, code) => {
   $("net").textContent = text;
   if (code) { const b = document.createElement("b"); b.textContent = code; $("net").prepend(b); }
@@ -459,7 +466,7 @@ async function toggleMic() {
 }
 
 function takeCall(call) {
-  if (!conn || call.peer !== conn.peer) return call.close();     // only the person you're playing
+  if (!connected() || call.peer !== conn.peer) return call.close();
   stopFriendVoice();
   friendCall = call;
   call.on("stream", stream => {
@@ -474,107 +481,248 @@ $("mic").onclick = toggleMic;
 $("hear").onclick = () => $("voice").play().then(() => $("hear").hidden = true, () => {});
 
 function leave() {
+  send({ t: "bye" });
+  conn = role = null;
+  roomCode = "";
+  room = game = player = lastAction = null;
+  ready = hadLink = false;
   stopMic(); stopFriendVoice(); note("");
-  const old = peer;
-  peer = conn = role = null;
-  if (old) old.destroy();
+  closePeer();
 }
 
-function openPeer(id) {
+function closePeer() {
+  const old = peer;
+  peer = null;
+  old?.destroy();
+}
+
+function enterRoom(as, code) {
   leave();
-  if (typeof Peer === "undefined") { say("Online play couldn't load. Check your internet and open the downloaded file."); return false; }
-  peer = new Peer(id, window.PEER_OPTIONS);
-  const mine = peer;
-  mine.on("call", takeCall);
-  mine.on("error", e => {
-    if (peer !== mine) return;
-    say(e.type === "peer-unavailable" ? "No game found with that code." :
-        "Can't connect. Open the downloaded file in your browser and check your internet.");
-    if (!connected()) { leave(); newGame(); }
-  });
-  return true;
+  if (typeof Peer === "undefined") {
+    say("Online play couldn't load. Check your internet and reload the game.");
+    render();
+    return;
+  }
+  role = as;
+  roomCode = code;
+  if (role === "host") room = token();
+  else player = token();
+  $("log").textContent = "";
+  newGame();
+  showConnection();
+  connectRoom();
 }
 
 function host() {
-  const code = Array.from({ length: 5 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
-  say("Connecting…");
-  if (!openPeer(PREFIX + code)) return;
-  role = "host";
-  $("log").textContent = "";
-  newGame();
-  const mine = peer;
-  mine.on("open", () => say("Send this code to your friend. Waiting for them to join…", code));
-  mine.on("connection", c => {
-    if (conn) return c.on("open", () => c.close());     // room is full
-    wire(c);
-    c.on("open", startOnline);
-  });
+  const code = Array.from({ length: 5 }, () => ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)]).join("");
+  enterRoom("host", code);
 }
 
 function join() {
   const code = $("code").value.trim().toUpperCase();
   if (code.length !== 5) return say("Enter the 5-character code from your friend.");
-  say("Joining…");
-  if (!openPeer()) return;
-  role = "guest";
-  $("log").textContent = "";
-  newGame();
-  const mine = peer;
-  mine.on("open", () => wire(mine.connect(PREFIX + code, { reliable: true })));
+  if (role === "guest" && code === roomCode) return connectRoom();
+  enterRoom("guest", code);
+}
+
+function showConnection() {
+  const code = role === "host" ? roomCode : "";
+  if (connected()) say("Connected. Have a good game.", code);
+  else if (game || hadLink) say("Reconnecting… Keep this tab open.", code);
+  else if (role === "host" && peer?.open) say("Send this code to your friend. Waiting for them to join…", code);
+  else say(role === "guest" ? "Joining…" : "Connecting…", code);
+}
+
+function connectRoom() {
+  if (!role || conn || navigator.onLine === false) return;
+  if (peer?.open) {
+    if (role === "guest") {
+      const c = peer.connect(PREFIX + roomCode, { reliable: true, metadata: { player, room } });
+      if (c) wire(c);
+    }
+    return;
+  }
+  if (peer && !peer.destroyed && !peer.disconnected && Date.now() < peerDeadline) return;
+  closePeer();
+  const mine = peer = new Peer(role === "host" ? PREFIX + roomCode : undefined, window.PEER_OPTIONS);
+  peerDeadline = Date.now() + CONNECT_TIMEOUT;
+  mine.on("open", () => {
+    if (peer !== mine) return;
+    showConnection();
+    connectRoom();
+  });
+  mine.on("call", call => { if (peer === mine) takeCall(call); else call.close(); });
+  mine.on("connection", c => {
+    const candidate = c.metadata?.player;
+    if (peer !== mine || role !== "host" || typeof candidate !== "string" || !/^[a-f0-9]{32}$/.test(candidate) ||
+        (c.metadata.room && c.metadata.room !== room) || (player && candidate !== player) ||
+        (conn && candidate !== conn.metadata?.player)) {
+      c.on("open", () => {
+        c.send({ t: "busy" });
+        setTimeout(() => c.close(), HEARTBEAT);
+      });
+      return;
+    }
+    if (conn) lost();
+    wire(c);
+  });
+  mine.on("disconnected", () => { if (peer === mine && !connected()) showConnection(); });
+  mine.on("error", e => {
+    if (peer !== mine) return;
+    if (e.type === "browser-incompatible") {
+      leave();
+      say("This browser doesn’t support online play.");
+      render();
+    } else if (e.type === "peer-unavailable" && role === "guest" && !connected()) {
+      if (hadLink) lost();
+      else {
+        leave();
+        say("No game found with that code.");
+        render();
+      }
+    }
+  });
 }
 
 function wire(c) {
   conn = c;
-  c.on("data", msg => { if (conn !== c) return; heard = Date.now(); receive(msg); });
+  linkDeadline = Date.now() + CONNECT_TIMEOUT;
+  c.on("open", () => {
+    if (conn !== c) return;
+    heard = Date.now();
+    hadLink = true;
+    if (role === "host") {
+      player = c.metadata.player;
+      if (!game) startOnline();
+      else send({ t: "start", room, ...game });
+    }
+  });
+  c.on("data", msg => {
+    if (conn !== c) return;
+    if (ready && Date.now() - heard > LINK_TIMEOUT) return lost();
+    heard = Date.now();
+    receive(msg);
+  });
   c.on("close", () => { if (conn === c) lost(); });
+  c.on("error", () => { if (conn === c) lost(); });
+  c.on("iceStateChanged", status => {
+    if (conn === c && (status === "disconnected" || status === "failed")) lost();
+  });
 }
 
 function lost() {
-  leave();
-  say("Your friend disconnected. Create or join a new game.");
-  over = over || "Friend disconnected";
+  if (ready && opts.time && history.length && !over) {
+    // A silent drop can take a few seconds to detect. Count through the last contact.
+    clocks[state.turn] = Math.max(0, turnClock - Math.max(0, heard - turnStarted) / 1000);
+  }
+  const old = conn;
+  conn = null;
+  ready = false;
+  old?.close();
+  stopMic(); stopFriendVoice(); note("");
+  selected = null;
+  picking = false;
+  $("promo").style.display = "none";
+  resetClock();
+  showConnection();
   render();
 }
 
-// A closed tab or dropped network doesn't always report itself, so both sides keep saying hello.
-let heard = 0;
 setInterval(() => {
-  if (!connected()) { heard = Date.now(); return; }
-  send({ t: "ping" });
-  if (Date.now() - heard > 20000) lost();
-}, 3000);
-addEventListener("pagehide", () => send({ t: "bye" }));
+  if (!role) return;
+  if (!conn) return connectRoom();
+  const now = Date.now();
+  if (ready ? now - heard > LINK_TIMEOUT : now > linkDeadline) {
+    const stalled = !conn.open;
+    lost();
+    if (stalled && role === "guest") closePeer();
+  } else if (ready) send({ t: "ping" });
+}, HEARTBEAT);
+addEventListener("offline", () => {
+  if (conn) lost();
+  closePeer();
+});
+addEventListener("online", connectRoom);
+addEventListener("pagehide", () => { if (conn) { send({ t: "bye" }); lost(); } });
+addEventListener("pageshow", connectRoom);
 
-function startOnline() {                                  // host decides colour and clock
-  const color = $("color").value, time = +$("time").value;
-  send({ t: "start", color: other(color), time });
+function setGame(cfg) {
+  game = cfg;
+  lastAction = null;
+  const color = role === "host" ? game.color : other(game.color);
+  const time = game.time;
+  $("color").value = color;
+  $("time").value = time;
   newGame({ color, time });
-  say("Connected. Have a good game.");
+}
+
+function startOnline() {
+  if (role !== "host" || !conn?.open) return;
+  setGame({ id: token(), color: $("color").value, time: +$("time").value });
+  send({ t: "start", room, ...game });
+}
+
+function sendSync() {
+  send({ t: "sync", id: game.id, ply: history.length, action: lastAction, left: clocks[opts.color] });
+}
+
+function resume(msg) {
+  if (!game || msg.id !== game.id) return;
+  // Turns alternate, so only the last action can be missing on the other board.
+  if (msg.action) receiveAction(msg.action);
+  if (msg.ply === history.length && state.turn !== opts.color && opts.time && !over && Number.isFinite(msg.left))
+    clocks[state.turn] = Math.max(0, Math.min(opts.time, msg.left));
+  if (role === "host") sendSync();
+  ready = true;
+  resetClock();
+  showConnection();
+  render();
+}
+
+function sendAction(action, ply = history.length) {
+  lastAction = { ...action, id: game.id, ply };
+  send(lastAction);
+}
+
+function receiveAction(msg) {
+  if (msg.id !== game?.id || over || state.turn === opts.color || msg.ply !== history.length) return;
+  if (msg.t === "move") {
+    const m = legalMoves(state).find(x => x.from === msg.from && x.to === msg.to && (x.promo || "") === (msg.promo || ""));
+    if (!m) return;
+    if (opts.time && Number.isFinite(msg.left)) clocks[state.turn] = Math.max(0, Math.min(opts.time, msg.left));
+    play(m, true);
+  } else if (msg.t === "flag" && opts.time) {
+    clocks[state.turn] = 0;
+    timeOut(state.turn);
+  }
 }
 
 function receive(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.t === "bye") return lost();
+  if (msg.t === "busy" && role === "guest" && !ready) {
+    if (game) return lost();
+    leave();
+    say("This room already has a player. Ask your friend for their room code.");
+    return render();
+  }
+  if (msg.t === "start" && role === "guest" && typeof msg.id === "string" &&
+      typeof msg.room === "string" && (!room || room === msg.room) &&
+      ["w", "b"].includes(msg.color) && [0, 180, 300, 600, 1800].includes(msg.time)) {
+    room = msg.room;
+    if (game?.id !== msg.id) setGame({ id: msg.id, color: msg.color, time: msg.time });
+    if (!ready) sendSync();
+    return;
+  }
+  if (msg.t === "sync" && !ready) return resume(msg);
+  if (!ready) return;
   if (msg.t === "mic") {
     if (!msg.on) stopFriendVoice();
     note(msg.on ? "Your friend's mic is on." : "");
     return;
   }
   if (msg.t === "chat" && typeof msg.text === "string") { addChat(msg.text.slice(0, 300), false); beep(660); return; }
-  if (msg.t === "start" && role === "guest" && ["w", "b"].includes(msg.color) && [0, 180, 300, 600, 1800].includes(msg.time)) {
-    $("color").value = msg.color; $("time").value = msg.time;
-    newGame({ color: msg.color, time: msg.time });
-    say("Connected. Have a good game.");
-  } else if (msg.t === "move" && state.turn !== opts.color && msg.ply === history.length) {
-    const m = legalMoves(state).find(x => x.from === msg.from && x.to === msg.to && (x.promo || "") === (msg.promo || ""));
-    if (!m) return;
-    if (opts.time && Number.isFinite(msg.left)) clocks[state.turn] = Math.max(0, Math.min(opts.time, msg.left));
-    lastTick = Date.now();                                // opponent's time already counted
-    play(m, true);
-  } else if (msg.t === "flag" && !over && opts.time) {
-    clocks[other(opts.color)] = 0;
-    timeOut(other(opts.color));
-  }
+  if (msg.t === "move" || msg.t === "flag") receiveAction(msg);
 }
 
 function timeOut(loser) {
@@ -596,35 +744,41 @@ function newGame(cfg) {
   clocks = { w: opts.time, b: opts.time };
   flipped = opts.mode !== "pvp" && opts.color === "b";
   $("promo").style.display = "none";
-  lastTick = Date.now();
+  resetClock();
   if (opts.time) timer = setInterval(tick, 200);
   render(); dropIn(); maybeAI();
+}
+
+function resetClock() {
+  lastTick = turnStarted = Date.now();
+  turnClock = clocks[state.turn];
 }
 
 function tick() {
   const now = Date.now(), dt = (now - lastTick) / 1000;
   lastTick = now;
-  if (over || !history.length || (opts.mode === "online" && !connected())) return;          // clock starts after the first move
-  clocks[state.turn] -= dt;
-  if (clocks[state.turn] <= 0) {
-    clocks[state.turn] = 0;
-    if (opts.mode === "online") {
-      if (state.turn !== opts.color) return renderClocks();   // wait for their flag
-      send({ t: "flag" });
-    }
+  const net = opts.mode === "online";
+  if (!opts.time || over || !history.length || (net && !connected())) return;
+  clocks[state.turn] = Math.max(0, clocks[state.turn] - dt);
+  // Wait for contact through the deadline before calling an online flag.
+  const canFlag = !net || (state.turn === opts.color && heard - turnStarted >= turnClock * 1000);
+  if (clocks[state.turn] === 0 && canFlag) {
     timeOut(state.turn);
+    if (net) sendAction({ t: "flag" });
   } else renderClocks();
 }
 
 function play(m, remote) {
+  const localOnline = opts.mode === "online" && !remote;
+  if (localOnline && waitingFriend()) return;
   if (!remote) tick();
-  if (over) return;
-  if (opts.mode === "online" && !remote)
-    send({ t: "move", from: m.from, to: m.to, promo: m.promo, ply: history.length, left: clocks[state.turn] });
+  if (over || (localOnline && opts.time && clocks[state.turn] === 0)) return;
+  const left = clocks[state.turn];
   const legal = legalMoves(state);
   history.push({ state, move: m, clocks: { ...clocks } });
   sans.push(san(state, m, legal));
   state = makeMove(state, m);
+  resetClock();
   const key = posKey(state);
   seen[key] = (seen[key] || 0) + 1;
   selected = null;
@@ -633,6 +787,7 @@ function play(m, remote) {
   else if (insufficient(state.board)) over = "Draw: insufficient material";
   else if (seen[key] >= 3) over = "Draw by threefold repetition";
   else if (state.half >= 100) over = "Draw by 50-move rule";
+  if (localOnline) sendAction({ t: "move", from: m.from, to: m.to, promo: m.promo, left }, history.length - 1);
   beep(m.cap ? 220 : 420);
   render(); animateMove(m, other(state.turn)); maybeAI();
 }
@@ -733,7 +888,7 @@ function render() {
   const turn = state.turn === "w" ? "White" : "Black";
   const net = opts.mode === "online";
   const toMove = net ? (state.turn === opts.color ? "Your move" : "Friend's move") : `${turn} to move`;
-  $("status").textContent = over || (net && !connected() ? "Not connected" : isAI() ? "Computer is thinking…" : toMove + (checkSq >= 0 ? " (check!)" : ""));
+  $("status").textContent = over || (net && !connected() ? (game ? "Game paused" : "Not connected") : isAI() ? "Computer is thinking…" : toMove + (checkSq >= 0 ? " (check!)" : ""));
   $("online").hidden = !net;
   $("chat").hidden = !net;
   $("msg").disabled = $("sendMsg").disabled = !connected();
@@ -741,7 +896,7 @@ function render() {
   $("undo").disabled = net;
   $("level").disabled = opts.mode !== "ai";
   $("new").disabled = net && !(role === "host" && connected());
-  $("color").disabled = $("time").disabled = net && role === "guest";
+  $("color").disabled = $("time").disabled = net && (role === "guest" || (!!game && !connected()));
   let html = "";
   sans.forEach((s, k) => { if (k % 2 === 0) html += `<i>${k / 2 + 1}.</i>`; html += `<span>${s}</span>`; });
   $("moves").innerHTML = html || "<i></i><i>No moves yet</i>";
