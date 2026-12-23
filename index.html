@@ -58,6 +58,13 @@ button:hover{background:#f0f2f5}
 #net{font-size:13px;color:var(--muted);line-height:1.45}
 #net b{display:block;font:700 24px ui-monospace,monospace;letter-spacing:.2em;color:var(--text)}
 button:disabled,select:disabled{opacity:.45;cursor:default}
+#chat[hidden]{display:none}
+#log{height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:14px}
+#log:empty::after{content:"No messages yet";color:var(--muted);margin:auto}
+#log div{align-self:flex-start;max-width:85%;padding:6px 10px;border-radius:10px;background:#eceff2;white-space:pre-wrap;overflow-wrap:anywhere}
+#log div.me{align-self:flex-end;background:var(--accent);color:#fff}
+#say{display:flex;gap:8px}
+#msg{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 10px;border:1px solid #d3d8de;border-radius:6px}
 </style>
 </head>
 <body>
@@ -83,6 +90,10 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
         <button id="new">New game</button><button id="undo">Undo</button>
         <button id="flip">Flip board</button><button id="pgn">Copy moves</button>
       </div>
+    </div>
+    <div class="card" id="chat" hidden><h1>Chat</h1>
+      <div id="log" aria-live="polite"></div>
+      <form id="say"><input id="msg" maxlength="300" autocomplete="off" placeholder="Type a message"><button id="sendMsg">Send</button></form>
     </div>
     <div class="card"><h1>Moves</h1><div id="moves"></div></div>
   </aside>
@@ -378,6 +389,23 @@ const say = (text, code) => {
   if (code) { const b = document.createElement("b"); b.textContent = code; $("net").prepend(b); }
 };
 
+function addChat(text, mine) {                              // textContent: a message is never HTML
+  const d = document.createElement("div");
+  d.textContent = text;
+  if (mine) d.className = "me";
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+$("say").onsubmit = e => {
+  e.preventDefault();
+  const text = $("msg").value.trim().slice(0, 300);
+  if (!text || !connected()) return;
+  send({ t: "chat", text });
+  addChat(text, true);
+  $("msg").value = "";
+};
+
 function leave() {
   const old = peer;
   peer = conn = role = null;
@@ -403,6 +431,7 @@ function host() {
   say("Connecting…");
   if (!openPeer(PREFIX + code)) return;
   role = "host";
+  $("log").textContent = "";
   newGame();
   const mine = peer;
   mine.on("open", () => say("Send this code to your friend. Waiting for them to join…", code));
@@ -419,6 +448,7 @@ function join() {
   say("Joining…");
   if (!openPeer()) return;
   role = "guest";
+  $("log").textContent = "";
   newGame();
   const mine = peer;
   mine.on("open", () => wire(mine.connect(PREFIX + code, { reliable: true })));
@@ -456,6 +486,7 @@ function startOnline() {                                  // host decides colour
 function receive(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.t === "bye") return lost();
+  if (msg.t === "chat" && typeof msg.text === "string") { addChat(msg.text.slice(0, 300), false); beep(660); return; }
   if (msg.t === "start" && role === "guest" && ["w", "b"].includes(msg.color) && [0, 180, 300, 600, 1800].includes(msg.time)) {
     $("color").value = msg.color; $("time").value = msg.time;
     newGame({ color: msg.color, time: msg.time });
@@ -630,6 +661,8 @@ function render() {
   const toMove = net ? (state.turn === opts.color ? "Your move" : "Friend's move") : `${turn} to move`;
   $("status").textContent = over || (net && !connected() ? "Not connected" : isAI() ? "Computer is thinking…" : toMove + (checkSq >= 0 ? " (check!)" : ""));
   $("online").hidden = !net;
+  $("chat").hidden = !net;
+  $("msg").disabled = $("sendMsg").disabled = !connected();
   $("undo").disabled = net;
   $("level").disabled = opts.mode !== "ai";
   $("new").disabled = net && !(role === "host" && connected());
