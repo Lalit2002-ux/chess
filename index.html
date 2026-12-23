@@ -58,8 +58,9 @@ button:hover{background:#f0f2f5}
 #net{font-size:13px;color:var(--muted);line-height:1.45}
 #net b{display:block;font:700 24px ui-monospace,monospace;letter-spacing:.2em;color:var(--text)}
 button:disabled,select:disabled{opacity:.45;cursor:default}
+#chat{width:min(94vw,300px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0000000d}
 #chat[hidden]{display:none}
-#log{height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:14px}
+#log{height:min(56vh,460px);min-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:14px}
 #log:empty::after{content:"No messages yet";color:var(--muted);margin:auto}
 #log div{align-self:flex-start;max-width:85%;padding:6px 10px;border-radius:10px;background:#eceff2;white-space:pre-wrap;overflow-wrap:anywhere}
 #log div.me{align-self:flex-end;background:var(--accent);color:#fff}
@@ -96,14 +97,14 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
         <button id="flip">Flip board</button><button id="pgn">Copy moves</button>
       </div>
     </div>
-    <div class="card" id="chat" hidden><h1>Chat</h1>
+    <div class="card"><h1>Moves</h1><div id="moves"></div></div>
+  </aside>
+  <section class="card" id="chat" hidden><h1>Chat &amp; voice</h1>
       <div id="talk"><button id="mic" type="button">Turn on mic</button><button id="hear" type="button" hidden>Tap to hear friend</button><span id="voiceNote"></span></div>
       <audio id="voice" autoplay playsinline></audio>
       <div id="log" aria-live="polite"></div>
       <form id="say"><input id="msg" maxlength="300" autocomplete="off" placeholder="Type a message"><button id="sendMsg">Send</button></form>
-    </div>
-    <div class="card"><h1>Moves</h1><div id="moves"></div></div>
-  </aside>
+    </section>
 </main>
 <div id="promo"><div></div></div>
 
