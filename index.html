@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#e3e6ea;--text:#1d232b;--muted:#6b7480;--light:#f7f7f7;--dark:#6b6b6b;--accent:#1f4e79}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;width:100%}
+#left{width:min(94vw,80vh,620px)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 0;gap:10px}
+.who{font-weight:600;font-size:15px}
+.cap{font-size:17px;color:var(--muted);flex:1;min-height:24px;word-break:break-all}
+.clock{font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--line);padding:4px 14px;border-radius:6px;font-size:19px;font-weight:600;color:var(--muted)}
+.clock.on{background:var(--text);border-color:var(--text);color:#fff}
+#stage{position:relative;container-type:inline-size}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;width:100%;border-radius:6px;overflow:hidden;user-select:none;box-shadow:0 0 0 2px #111,0 8px 24px #0002}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:9.4cqw;line-height:1;background:var(--light);font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif}
+.sq.d{background:var(--dark)}
+.sq.last{box-shadow:inset 0 0 0 100px #f2c94c66}
+.sq.sel{box-shadow:inset 0 0 0 100px #2f80ed66}
+.sq.chk{box-shadow:inset 0 0 0 .7cqw #d64545,inset 0 0 3cqw #d64545}
+.sq.mv::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:#999}
+.sq.mv.occ::after{width:90%;height:90%;background:none;border:.6cqw solid #888}
+.w{color:#fff;-webkit-text-stroke:1px #000}
+.b{color:#111}
+.sq>.w,.sq>.b{position:relative;pointer-events:none}
+.sq .ghost{position:absolute;z-index:1}
+.co{position:absolute;font:600 1.8cqw system-ui,sans-serif;color:#222;pointer-events:none}
+.co.r{top:4px;left:5px}.co.f{bottom:3px;right:5px}
+aside{width:min(94vw,300px);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0000000d}
+.card{padding:16px}
+.card+.card{border-top:1px solid var(--line)}
+h1{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+#status{font-size:18px;font-weight:600}
+label{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--muted)}
+select,button{font:inherit;font-size:14px;background:#fff;color:var(--text);border:1px solid #d3d8de;border-radius:6px;padding:7px 10px;cursor:pointer}
+select{width:150px}
+button:hover{background:#f0f2f5}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#new{background:var(--accent);border-color:var(--accent);color:#fff}
+#new:hover{filter:brightness(1.15)}
+#moves{max-height:220px;overflow:auto;display:grid;grid-template-columns:36px 1fr 1fr;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+#moves i{color:var(--muted);font-style:normal}
+#promo{position:fixed;inset:0;background:#1d232b80;display:none;align-items:center;justify-content:center;z-index:5}
+#promo div{background:#fff;padding:16px;border-radius:10px;display:flex;gap:10px}
+#promo button{font-size:42px;width:64px;height:64px;padding:0;line-height:1;background:#eceff2}
+#over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;cursor:pointer;background:#1d232b40;animation:fade .25s .2s both}
+#over div{background:#fff;font-size:20px;font-weight:600;text-align:center;padding:20px 28px;margin:16px;border-radius:10px;box-shadow:0 12px 32px #0003}
+#over small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:6px}
+@keyframes fade{from{opacity:0}}
+#online{margin:4px 0 14px;display:flex;flex-direction:column;gap:8px}
+#online[hidden]{display:none}
+.join{display:flex;gap:8px}
+#code{flex:1;min-width:0;font:600 15px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;padding:7px 10px;border:1px solid #d3d8de;border-radius:6px}
+#net{font-size:13px;color:var(--muted);line-height:1.45}
+#net b{display:block;font:700 24px ui-monospace,monospace;letter-spacing:.2em;color:var(--text)}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<main>
+  <div id="left">
+    <div class="bar"><span class="who" id="topName"></span><span class="cap" id="topCap"></span><span class="clock" id="topClock"></span></div>
+    <div id="stage"><div id="board"></div></div>
+    <div class="bar"><span class="who" id="botName"></span><span class="cap" id="botCap"></span><span class="clock" id="botClock"></span></div>
+  </div>
+  <aside>
+    <div class="card"><h1>Chess</h1><div id="status"></div></div>
+    <div class="card">
+      <label>Mode <select id="mode"><option value="ai">Vs Computer</option><option value="pvp">2 Players</option><option value="online">Online</option></select></label>
+      <div id="online" hidden>
+        <button id="host">Create game</button>
+        <div class="join"><input id="code" maxlength="5" placeholder="Room code" autocomplete="off"><button id="join">Join</button></div>
+        <p id="net"></p>
+      </div>
+      <label>Your colour <select id="color"><option value="w">White</option><option value="b">Black</option></select></label>
+      <label>Level <select id="level"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></label>
+      <label>Clock <select id="time"><option value="0">No limit</option><option value="180">3 min</option><option value="300">5 min</option><option value="600" selected>10 min</option><option value="1800">30 min</option></select></label>
+      <div class="btns">
+        <button id="new">New game</button><button id="undo">Undo</button>
+        <button id="flip">Flip board</button><button id="pgn">Copy moves</button>
+      </div>
+    </div>
+    <div class="card"><h1>Moves</h1><div id="moves"></div></div>
+  </aside>
+</main>
+<div id="promo"><div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script id="engine">
+// Board: 64 cells, 0 = a8 ... 63 = h1. White pieces uppercase.
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const colorOf = p => p ? (p === p.toUpperCase() ? "w" : "b") : null;
+const other = c => c === "w" ? "b" : "w";
+const sqName = i => "abcdefgh"[i % 8] + (8 - (i >> 3));
+
+function parseFEN(fen) {
+  const [pl, turn, castle, ep, half, full] = fen.split(" ");
+  const board = [];
+  for (const ch of pl) {
+    if (ch === "/") continue;
+    if (ch >= "1" && ch <= "8") for (let i = 0; i < +ch; i++) board.push("");
+    else board.push(ch);
+  }
+  return { board, turn, castle: castle === "-" ? "" : castle,
+    ep: ep === "-" ? -1 : "abcdefgh".indexOf(ep[0]) + (8 - +ep[1]) * 8,
+    half: +half, full: +full };
+}
+
+const DIRS = {
+  n: [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],
+  b: [[-1,-1],[-1,1],[1,-1],[1,1]],
+  r: [[-1,0],[1,0],[0,-1],[0,1]]
+};
+DIRS.q = DIRS.k = DIRS.b.concat(DIRS.r);
+const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+function attacked(b, sq, by) {
+  const r = sq >> 3, c = sq % 8;
+  const is = (rr, cc, t) => inside(rr, cc) && b[rr*8+cc] === (by === "w" ? t.toUpperCase() : t);
+  const pr = by === "w" ? r + 1 : r - 1;
+  if (is(pr, c-1, "p") || is(pr, c+1, "p")) return true;
+  if (DIRS.n.some(([dr,dc]) => is(r+dr, c+dc, "n"))) return true;
+  if (DIRS.k.some(([dr,dc]) => is(r+dr, c+dc, "k"))) return true;
+  for (const [set, t] of [[DIRS.b, "b"], [DIRS.r, "r"]])
+    for (const [dr,dc] of set) {
+      let rr = r+dr, cc = c+dc;
+      while (inside(rr, cc)) {
+        const p = b[rr*8+cc];
+        if (p) { if (colorOf(p) === by && (p.toLowerCase() === t || p.toLowerCase() === "q")) return true; break; }
+        rr += dr; cc += dc;
+      }
+    }
+  return false;
+}
+const inCheck = (s, c) => attacked(s.board, s.board.indexOf(c === "w" ? "K" : "k"), other(c));
+
+function pseudoMoves(s) {
+  const out = [], b = s.board, me = s.turn;
+  const add = (from, to, extra) => out.push({ from, to, piece: b[from], cap: b[to], ...extra });
+  for (let i = 0; i < 64; i++) {
+    const p = b[i];
+    if (colorOf(p) !== me) continue;
+    const t = p.toLowerCase(), r = i >> 3, c = i % 8;
+    if (t === "p") {
+      const d = me === "w" ? -1 : 1, start = me === "w" ? 6 : 1, lastRow = me === "w" ? 0 : 7;
+      const push = (to, extra) => {
+        if (to >> 3 === lastRow) for (const q of "qrbn") add(i, to, { ...extra, promo: q });
+        else add(i, to, extra);
+      };
+      const one = i + 8*d;
+      if (!b[one]) { push(one); if (r === start && !b[one + 8*d]) add(i, one + 8*d, { dbl: true }); }
+      for (const dc of [-1, 1]) {
+        if (!inside(r+d, c+dc)) continue;
+        const to = (r+d)*8 + c+dc;
+        if (b[to] && colorOf(b[to]) !== me) push(to);
+        else if (to === s.ep) add(i, to, { ep: true, cap: me === "w" ? "p" : "P" });
+      }
+    } else {
+      const slide = t === "b" || t === "r" || t === "q";
+      for (const [dr,dc] of DIRS[t]) {
+        let rr = r+dr, cc = c+dc;
+        while (inside(rr, cc)) {
+          const to = rr*8+cc;
+          if (colorOf(b[to]) === me) break;
+          add(i, to);
+          if (b[to] || !slide) break;
+          rr += dr; cc += dc;
+        }
+      }
+      if (t === "k") {
+        const home = me === "w" ? 60 : 4, foe = other(me), R = me === "w" ? "R" : "r";
+        const K = me === "w" ? "K" : "k", Q = me === "w" ? "Q" : "q";
+        if (i === home && !attacked(b, i, foe)) {
+          if (s.castle.includes(K) && b[home+3] === R && !b[home+1] && !b[home+2] &&
+              !attacked(b, home+1, foe) && !attacked(b, home+2, foe)) add(i, home+2, { castle: "k" });
+          if (s.castle.includes(Q) && b[home-4] === R && !b[home-1] && !b[home-2] && !b[home-3] &&
+              !attacked(b, home-1, foe) && !attacked(b, home-2, foe)) add(i, home-2, { castle: "q" });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+const LOST = { 60: "KQ", 63: "K", 56: "Q", 4: "kq", 7: "k", 0: "q" };
+function makeMove(s, m) {
+  const b = s.board.slice(), me = s.turn;
+  b[m.to] = m.promo ? (me === "w" ? m.promo.toUpperCase() : m.promo) : m.piece;
+  b[m.from] = "";
+  if (m.ep) b[m.to + (me === "w" ? 8 : -8)] = "";
+  if (m.castle === "k") { b[m.to-1] = b[m.to+1]; b[m.to+1] = ""; }
+  if (m.castle === "q") { b[m.to+1] = b[m.to-2]; b[m.to-2] = ""; }
+  let castle = s.castle;
+  for (const sq of [m.from, m.to]) if (LOST[sq]) for (const ch of LOST[sq]) castle = castle.replace(ch, "");
+  return { board: b, turn: other(me), castle,
+    ep: m.dbl ? (m.from + m.to) / 2 : -1,
+    half: (m.cap || m.piece.toLowerCase() === "p") ? 0 : s.half + 1,
+    full: s.full + (me === "b" ? 1 : 0) };
+}
+const legalMoves = s => pseudoMoves(s).filter(m => !inCheck(makeMove(s, m), s.turn));
+
+// Position key for repetition: en passant only counts if it can really be played.
+const posKey = s => s.board.map(p => p || ".").join("") + s.turn + s.castle +
+  (s.ep >= 0 && legalMoves(s).some(m => m.ep) ? s.ep : "-");
+
+function insufficient(b) {
+  const rest = b.map((p, i) => ({ p: p.toLowerCase(), i })).filter(x => x.p && x.p !== "k");
+  if (!rest.length) return true;
+  if (rest.length === 1) return rest[0].p === "b" || rest[0].p === "n";
+  return rest.every(x => x.p === "b") && new Set(rest.map(x => ((x.i >> 3) + x.i % 8) % 2)).size === 1;
+}
+
+function san(s, m, legal) {
+  let out;
+  if (m.castle) out = m.castle === "k" ? "O-O" : "O-O-O";
+  else {
+    const t = m.piece.toUpperCase();
+    if (t === "P") out = (m.cap ? sqName(m.from)[0] + "x" : "") + sqName(m.to) + (m.promo ? "=" + m.promo.toUpperCase() : "");
+    else {
+      const twins = legal.filter(x => x.to === m.to && x.piece === m.piece && x.from !== m.from);
+      let dis = "";
+      if (twins.length) {
+        if (!twins.some(x => x.from % 8 === m.from % 8)) dis = sqName(m.from)[0];
+        else if (!twins.some(x => x.from >> 3 === m.from >> 3)) dis = sqName(m.from)[1];
+        else dis = sqName(m.from);
+      }
+      out = t + dis + (m.cap ? "x" : "") + sqName(m.to);
+    }
+  }
+  const n = makeMove(s, m);
+  if (inCheck(n, n.turn)) out += legalMoves(n).length ? "+" : "#";
+  return out;
+}
+
+// ---------- Computer player: alpha-beta with quiescence and iterative deepening ----------
+const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+function evaluate(s) {
+  let score = 0, heavy = 0;
+  for (const p of s.board) if (p && !"pPkK".includes(p)) heavy += VAL[p.toLowerCase()];
+  const end = heavy < 2600;
+  for (let i = 0; i < 64; i++) {
+    const p = s.board[i];
+    if (!p) continue;
+    const t = p.toLowerCase(), white = p !== t;
+    const r = white ? 7 - (i >> 3) : i >> 3, c = i % 8;   // r = rank from own side
+    const centre = 6 - (Math.abs(3.5 - r) + Math.abs(3.5 - c));
+    let v = VAL[t];
+    if (t === "p") v += r * (end ? 14 : 5) + ((c === 3 || c === 4) && r >= 3 ? 18 : 0);
+    else if (t === "n") v += centre * 10 - (r === 0 ? 15 : 0);
+    else if (t === "b") v += centre * 5 - (r === 0 ? 12 : 0);
+    else if (t === "r") v += r === 6 ? 20 : 0;
+    else if (t === "q") v += centre * 2;
+    else v += end ? centre * 10 : (r === 0 ? 20 : -r * 20) + (c <= 2 || c >= 6 ? 20 : 0);
+    score += white ? v : -v;
+  }
+  return s.turn === "w" ? score : -score;
+}
+
+const order = ms => ms.sort((a, b) => rank(b) - rank(a));
+const rank = m => (m.cap ? 10 * VAL[m.cap.toLowerCase()] - VAL[m.piece.toLowerCase()] / 10 + 1000 : 0) + (m.promo ? VAL[m.promo] : 0);
+let deadline = Infinity;
+const TIMEOUT = {};
+
+function quiesce(s, alpha, beta, depth) {
+  if (Date.now() > deadline) throw TIMEOUT;
+  const stand = evaluate(s);
+  if (stand >= beta) return beta;
+  if (stand > alpha) alpha = stand;
+  if (!depth) return alpha;
+  for (const m of order(pseudoMoves(s).filter(m => m.cap || m.promo))) {
+    const n = makeMove(s, m);
+    if (inCheck(n, s.turn)) continue;
+    const v = -quiesce(n, -beta, -alpha, depth - 1);
+    if (v >= beta) return beta;
+    if (v > alpha) alpha = v;
+  }
+  return alpha;
+}
+
+function search(s, depth, alpha, beta, ply, seen) {
+  if (depth <= 0) return quiesce(s, alpha, beta, 6);
+  if (s.half >= 100) return 0;
+  let any = false;
+  for (const m of order(pseudoMoves(s))) {
+    const n = makeMove(s, m);
+    if (inCheck(n, s.turn)) continue;
+    any = true;
+    const v = -search(n, depth - 1, -beta, -alpha, ply + 1, seen);
+    if (v >= beta) return beta;
+    if (v > alpha) alpha = v;
+  }
+  if (!any) return inCheck(s, s.turn) ? -100000 + ply : 0;
+  return alpha;
+}
+
+function bestMove(s, level, seen = {}) {
+  const cfg = [null, { depth: 1, ms: 500, noise: 90 }, { depth: 3, ms: 1500, noise: 12 }, { depth: 6, ms: 4000, noise: 0 }][level];
+  let moves = order(legalMoves(s)), best = moves[0];
+  const start = Date.now();
+  for (let d = 1; d <= cfg.depth; d++) {
+    deadline = d === 1 ? Infinity : start + cfg.ms;
+    try {
+      const scored = [];
+      let top = -Infinity;
+      for (const m of moves) {
+        const n = makeMove(s, m);
+        let v = -search(n, d - 1, -Infinity, -(top - cfg.noise - 1), 1, seen);
+        if (seen[posKey(n)] >= 2) v = 0;                  // would repeat for a draw
+        scored.push({ m, v: v + Math.random() * cfg.noise });
+        if (v > top) top = v;
+      }
+      scored.sort((a, b) => b.v - a.v);
+      best = scored[0].m;
+      moves = scored.map(x => x.m);
+    } catch (e) { if (e !== TIMEOUT) throw e; break; }
+  }
+  deadline = Infinity;
+  return best;
+}
+</script>
+
+<script>
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const glyph = t => GLYPH[t] + "\uFE0E";
+const $ = id => document.getElementById(id);
+let state, history, sans, selected, flipped, over, clocks, timer, lastTick, seen, aiJob, opts, picking;
+
+const isAI = () => opts.mode === "ai" && state.turn !== opts.color;
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let hideOver = false;
+const cell = i => $("board").children[flipped ? 63 - i : i];
+const piece = i => cell(i).querySelector(":scope > .w, :scope > .b");
+
+function slide(from, to) {
+  const a = cell(from), z = cell(to), p = piece(to);
+  p.style.zIndex = 2;
+  p.animate([{ transform: `translate(${a.offsetLeft - z.offsetLeft}px, ${a.offsetTop - z.offsetTop}px)` }, { transform: "none" }],
+    { duration: 200, easing: "ease-out" }).onfinish = () => { p.style.zIndex = ""; };
+}
+
+function animateMove(m, mover, reverse) {
+  if (calm.matches) return;
+  const rook = m.castle === "k" ? [m.to + 1, m.to - 1] : m.castle === "q" ? [m.to - 2, m.to + 1] : null;
+  if (reverse) {
+    slide(m.to, m.from);
+    if (rook) slide(rook[1], rook[0]);
+    return;
+  }
+  slide(m.from, m.to);
+  if (rook) slide(rook[0], rook[1]);
+  if (m.cap) {                                   // captured piece fades out
+    const g = document.createElement("span");
+    g.className = "ghost " + colorOf(m.cap);
+    g.textContent = glyph(m.cap.toLowerCase());
+    cell(m.ep ? m.to + (mover === "w" ? 8 : -8) : m.to).appendChild(g);
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "both" }).onfinish = () => g.remove();
+  }
+}
+
+function dropIn() {
+  if (!calm.matches) $("board").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 250 });
+}
+
+// ---------- Online play: a direct browser-to-browser link, found by a room code ----------
+const PREFIX = "lschess64-";
+let peer = null, conn = null, role = null;
+const online = () => $("mode").value === "online";
+const connected = () => !!(conn && conn.open);
+const waitingFriend = () => opts.mode === "online" && (!connected() || state.turn !== opts.color);
+const send = msg => { if (connected()) conn.send(msg); };
+const say = (text, code) => {
+  $("net").textContent = text;
+  if (code) { const b = document.createElement("b"); b.textContent = code; $("net").prepend(b); }
+};
+
+function leave() {
+  const old = peer;
+  peer = conn = role = null;
+  if (old) old.destroy();
+}
+
+function openPeer(id) {
+  leave();
+  if (typeof Peer === "undefined") { say("Online play couldn't load. Check your internet and open the downloaded file."); return false; }
+  peer = new Peer(id, window.PEER_OPTIONS);
+  const mine = peer;
+  mine.on("error", e => {
+    if (peer !== mine) return;
+    say(e.type === "peer-unavailable" ? "No game found with that code." :
+        "Can't connect. Open the downloaded file in your browser and check your internet.");
+    if (!connected()) { leave(); newGame(); }
+  });
+  return true;
+}
+
+function host() {
+  const code = Array.from({ length: 5 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+  say("Connecting…");
+  if (!openPeer(PREFIX + code)) return;
+  role = "host";
+  newGame();
+  const mine = peer;
+  mine.on("open", () => say("Send this code to your friend. Waiting for them to join…", code));
+  mine.on("connection", c => {
+    if (conn) return c.on("open", () => c.close());     // room is full
+    wire(c);
+    c.on("open", startOnline);
+  });
+}
+
+function join() {
+  const code = $("code").value.trim().toUpperCase();
+  if (code.length !== 5) return say("Enter the 5-character code from your friend.");
+  say("Joining…");
+  if (!openPeer()) return;
+  role = "guest";
+  newGame();
+  const mine = peer;
+  mine.on("open", () => wire(mine.connect(PREFIX + code, { reliable: true })));
+}
+
+function wire(c) {
+  conn = c;
+  c.on("data", msg => { if (conn !== c) return; heard = Date.now(); receive(msg); });
+  c.on("close", () => { if (conn === c) lost(); });
+}
+
+function lost() {
+  leave();
+  say("Your friend disconnected. Create or join a new game.");
+  over = over || "Friend disconnected";
+  render();
+}
+
+// A closed tab or dropped network doesn't always report itself, so both sides keep saying hello.
+let heard = 0;
+setInterval(() => {
+  if (!connected()) { heard = Date.now(); return; }
+  send({ t: "ping" });
+  if (Date.now() - heard > 20000) lost();
+}, 3000);
+addEventListener("pagehide", () => send({ t: "bye" }));
+
+function startOnline() {                                  // host decides colour and clock
+  const color = $("color").value, time = +$("time").value;
+  send({ t: "start", color: other(color), time });
+  newGame({ color, time });
+  say("Connected. Have a good game.");
+}
+
+function receive(msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.t === "bye") return lost();
+  if (msg.t === "start" && role === "guest" && ["w", "b"].includes(msg.color) && [0, 180, 300, 600, 1800].includes(msg.time)) {
+    $("color").value = msg.color; $("time").value = msg.time;
+    newGame({ color: msg.color, time: msg.time });
+    say("Connected. Have a good game.");
+  } else if (msg.t === "move" && state.turn !== opts.color && msg.ply === history.length) {
+    const m = legalMoves(state).find(x => x.from === msg.from && x.to === msg.to && (x.promo || "") === (msg.promo || ""));
+    if (!m) return;
+    if (opts.time && Number.isFinite(msg.left)) clocks[state.turn] = Math.max(0, Math.min(opts.time, msg.left));
+    lastTick = Date.now();                                // opponent's time already counted
+    play(m, true);
+  } else if (msg.t === "flag" && !over && opts.time) {
+    clocks[other(opts.color)] = 0;
+    timeOut(other(opts.color));
+  }
+}
+
+function timeOut(loser) {
+  const winner = other(loser);
+  const mine = state.board.filter(p => colorOf(p) === winner).length;
+  over = mine === 1 ? "Draw: time out, no material to mate" : `${winner === "w" ? "White" : "Black"} wins on time`;
+  clearTimeout(aiJob); picking = false; $("promo").style.display = "none";
+  render();
+}
+
+function newGame(cfg) {
+  hideOver = false;
+  clearTimeout(aiJob); clearInterval(timer);
+  opts = { mode: $("mode").value, color: $("color").value, level: +$("level").value, time: +$("time").value };
+  if (cfg && cfg.color) Object.assign(opts, cfg);
+  state = parseFEN(START);
+  history = []; sans = []; selected = null; over = null; picking = false;
+  seen = { [posKey(state)]: 1 };
+  clocks = { w: opts.time, b: opts.time };
+  flipped = opts.mode !== "pvp" && opts.color === "b";
+  $("promo").style.display = "none";
+  lastTick = Date.now();
+  if (opts.time) timer = setInterval(tick, 200);
+  render(); dropIn(); maybeAI();
+}
+
+function tick() {
+  const now = Date.now(), dt = (now - lastTick) / 1000;
+  lastTick = now;
+  if (over || !history.length || (opts.mode === "online" && !connected())) return;          // clock starts after the first move
+  clocks[state.turn] -= dt;
+  if (clocks[state.turn] <= 0) {
+    clocks[state.turn] = 0;
+    if (opts.mode === "online") {
+      if (state.turn !== opts.color) return renderClocks();   // wait for their flag
+      send({ t: "flag" });
+    }
+    timeOut(state.turn);
+  } else renderClocks();
+}
+
+function play(m, remote) {
+  if (!remote) tick();
+  if (over) return;
+  if (opts.mode === "online" && !remote)
+    send({ t: "move", from: m.from, to: m.to, promo: m.promo, ply: history.length, left: clocks[state.turn] });
+  const legal = legalMoves(state);
+  history.push({ state, move: m, clocks: { ...clocks } });
+  sans.push(san(state, m, legal));
+  state = makeMove(state, m);
+  const key = posKey(state);
+  seen[key] = (seen[key] || 0) + 1;
+  selected = null;
+  if (!legalMoves(state).length)
+    over = inCheck(state, state.turn) ? `Checkmate. ${state.turn === "w" ? "Black" : "White"} wins` : "Draw by stalemate";
+  else if (insufficient(state.board)) over = "Draw: insufficient material";
+  else if (seen[key] >= 3) over = "Draw by threefold repetition";
+  else if (state.half >= 100) over = "Draw by 50-move rule";
+  beep(m.cap ? 220 : 420);
+  render(); animateMove(m, other(state.turn)); maybeAI();
+}
+
+function maybeAI() {
+  if (over || !isAI()) return;
+  aiJob = setTimeout(() => play(bestMove(state, opts.level, seen)), 450);
+}
+
+function click(i) {
+  if (over || picking || isAI() || waitingFriend()) return;
+  if (selected !== null) {
+    const hits = legalMoves(state).filter(m => m.from === selected && m.to === i);
+    if (hits.length) return hits[0].promo ? askPromo(hits) : play(hits[0]);
+  }
+  selected = colorOf(state.board[i]) === state.turn && selected !== i ? i : null;
+  render();
+}
+
+function askPromo(moves) {
+  picking = true;
+  const box = $("promo").firstElementChild;
+  box.innerHTML = "";
+  for (const m of moves) {
+    const b = document.createElement("button");
+    b.textContent = glyph(m.promo);
+    b.className = state.turn;
+    b.onclick = () => { picking = false; $("promo").style.display = "none"; play(m); };
+    box.appendChild(b);
+  }
+  $("promo").style.display = "flex";
+}
+
+function undo() {
+  if (!history.length || picking || opts.mode === "online") return;
+  clearTimeout(aiJob);
+  const back = () => {
+    const k = posKey(state);
+    seen[k]--;
+    const h = history.pop();
+    sans.pop(); state = h.state; clocks = h.clocks;
+    return h.move;
+  };
+  const undone = [back()];
+  if (opts.mode === "ai") while (history.length && state.turn !== opts.color) undone.push(back());
+  hideOver = false;
+  const timedOut = over && over.includes("time");
+  over = null; selected = null; lastTick = Date.now();
+  if (timedOut && opts.time) clocks[state.turn] = Math.max(clocks[state.turn], 10);
+  render(); animateMove(undone[undone.length - 1], state.turn, true); maybeAI();
+}
+
+const fmt = t => opts.time ? `${Math.floor(Math.ceil(t) / 60)}:${String(Math.ceil(t) % 60).padStart(2, "0")}` : "∞";
+function renderClocks() {
+  const top = flipped ? "w" : "b";
+  for (const [pos, c] of [["top", top], ["bot", other(top)]]) {
+    $(pos + "Clock").textContent = fmt(clocks[c]);
+    $(pos + "Clock").className = "clock" + (!over && state.turn === c ? " on" : "");
+  }
+}
+
+function render() {
+  const el = $("board"), last = history.length ? history[history.length - 1].move : null;
+  const targets = selected === null ? [] : legalMoves(state).filter(m => m.from === selected).map(m => m.to);
+  const checkSq = inCheck(state, state.turn) ? state.board.indexOf(state.turn === "w" ? "K" : "k") : -1;
+  el.innerHTML = "";
+  for (let v = 0; v < 64; v++) {
+    const i = flipped ? 63 - v : v, p = state.board[i];
+    const d = document.createElement("div");
+    d.className = "sq" + (((i >> 3) + i % 8) % 2 ? " d" : "");
+    if (last && (last.from === i || last.to === i)) d.className += " last";
+    if (i === selected) d.className += " sel";
+    if (i === checkSq) d.className += " chk";
+    if (targets.includes(i)) d.className += " mv" + (p ? " occ" : "");
+    if (p) d.innerHTML = `<span class="${colorOf(p)}">${glyph(p.toLowerCase())}</span>`;
+    if (v % 8 === 0) d.innerHTML += `<span class="co r">${sqName(i)[1]}</span>`;
+    if (v >= 56) d.innerHTML += `<span class="co f">${sqName(i)[0]}</span>`;
+    d.onclick = () => click(i);
+    el.appendChild(d);
+  }
+  $("over")?.remove();
+  if (over && !hideOver) {
+    const o = document.createElement("div");
+    o.id = "over";
+    o.innerHTML = `<div>${over}<small>Tap to see the board</small></div>`;
+    o.onclick = () => { hideOver = true; o.remove(); };
+    $("stage").appendChild(o);
+  }
+  const top = flipped ? "w" : "b";
+  for (const [pos, c] of [["top", top], ["bot", other(top)]]) {
+    const name = c === "w" ? "White" : "Black";
+    $(pos + "Name").textContent = opts.mode === "pvp" ? name : c === opts.color ? "You" : opts.mode === "ai" ? "Computer" : "Friend";
+    const caps = history.map(h => h.move.cap).filter(x => x && colorOf(x) !== c);
+    caps.sort((a, b) => VAL[a.toLowerCase()] - VAL[b.toLowerCase()]);
+    $(pos + "Cap").textContent = caps.map(x => glyph(x.toLowerCase())).join("");
+  }
+  renderClocks();
+  const turn = state.turn === "w" ? "White" : "Black";
+  const net = opts.mode === "online";
+  const toMove = net ? (state.turn === opts.color ? "Your move" : "Friend's move") : `${turn} to move`;
+  $("status").textContent = over || (net && !connected() ? "Not connected" : isAI() ? "Computer is thinking…" : toMove + (checkSq >= 0 ? " (check!)" : ""));
+  $("online").hidden = !net;
+  $("undo").disabled = net;
+  $("level").disabled = opts.mode !== "ai";
+  $("new").disabled = net && !(role === "host" && connected());
+  $("color").disabled = $("time").disabled = net && role === "guest";
+  let html = "";
+  sans.forEach((s, k) => { if (k % 2 === 0) html += `<i>${k / 2 + 1}.</i>`; html += `<span>${s}</span>`; });
+  $("moves").innerHTML = html || "<i></i><i>No moves yet</i>";
+  $("moves").scrollTop = 1e6;
+}
+
+let audio;
+function beep(freq) {
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(.08, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .09);
+    o.connect(g).connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + .1);
+  } catch (e) {}
+}
+
+$("new").onclick = () => online() ? startOnline() : newGame();
+$("host").onclick = host;
+$("join").onclick = join;
+$("code").onkeydown = e => { if (e.key === "Enter") join(); };
+$("undo").onclick = undo;
+$("flip").onclick = () => { flipped = !flipped; render(); };
+$("pgn").onclick = () => {
+  const text = sans.map((s, k) => (k % 2 ? "" : k / 2 + 1 + ". ") + s).join(" ");
+  const done = ok => { $("pgn").textContent = ok ? "Copied ✓" : "Copy failed"; setTimeout(() => $("pgn").textContent = "Copy moves", 1200); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+};
+$("mode").onchange = () => { leave(); say("Create a game, or enter your friend's code."); newGame(); };
+for (const id of ["color", "level", "time"]) $(id).onchange = () => {
+  if (!online()) newGame();
+  else if (role === "host" && connected()) startOnline();
+};
+newGame();
+</script>
+</body>
+</html>
