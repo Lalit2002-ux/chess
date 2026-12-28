@@ -42,6 +42,7 @@ button:hover{background:#f0f2f5}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 #new{background:var(--accent);border-color:var(--accent);color:#fff}
 #new:hover{filter:brightness(1.15)}
+#game-setup{grid-column:1/-1}
 #moves{max-height:220px;overflow:auto;display:grid;grid-template-columns:36px 1fr 1fr;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
 #moves i{color:var(--muted);font-style:normal}
 #promo{position:fixed;inset:0;background:#1d232b80;display:none;align-items:center;justify-content:center;z-index:5}
@@ -71,17 +72,137 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
 #mic.on{background:#c0392b;border-color:#c0392b;color:#fff}
 #voiceNote{flex-basis:100%}
 #voiceNote:empty{display:none}
+[hidden]{display:none!important}
+body.intro{background:#f1eee5;align-items:center}
+.intro-screen{width:100%;min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);display:grid;place-items:center}
+#splash{position:fixed;inset:0;display:block;isolation:isolate;overflow:hidden;background:#080910;color:#f6e4b8;text-align:center;font-family:Georgia,serif}
+.splash-art,.splash-shade{position:absolute;inset:0;pointer-events:none}
+.splash-art{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#423021,#131521 46%,#080910 76%)}
+.splash-art canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.splash-shade{background:linear-gradient(0deg,#05060a 0%,#05060add 10%,transparent 44%),radial-gradient(ellipse,transparent 38%,#0009 95%)}
+.splash-tableau{position:relative;width:min(72vw,65vh,490px);aspect-ratio:1;display:grid;place-items:center;transform:translateY(-8%);animation:splash-reveal 1.7s ease-out both}
+.splash-board{position:absolute;inset:0;border:6px solid #80613c;border-radius:6px;background:conic-gradient(#382822 25%,#dbb884 0 50%,#382822 0 75%,#dbb884 0) 0 0/25% 25%;box-shadow:0 12px 0 #39281b,0 26px 45px #000;transform:perspective(700px) rotateX(54deg) rotateZ(-32deg)}
+.splash-piece{position:absolute;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",Georgia,serif;text-shadow:0 .08em .1em #05060a}
+.splash-piece.king{top:15%;left:44%;color:#efcd8b;font-size:clamp(44px,min(18vw,16vh),138px);animation:splash-reveal 1.4s .3s both}
+.splash-piece.queen{top:36%;left:20%;color:#fff0cb;font-size:clamp(36px,min(14vw,12vh),100px);animation:splash-queen 7.8s both}
+.splash-piece.knight{top:38%;right:17%;color:#d99957;font-size:clamp(30px,min(12vw,10vh),88px);animation:splash-reveal 1.4s .6s both}
+@keyframes splash-reveal{from{opacity:0;translate:0 18px;scale:.95}}
+@keyframes splash-queen{0%{opacity:0}15%{opacity:1}42%{transform:none}49%{transform:translate(65%,-36%) scale(1.14)}55%,100%{transform:translate(100%,-21%)}}
+.splash-film .splash-tableau{visibility:hidden}
+.splash-letterbox{position:absolute;inset:0;border-block:clamp(16px,6vh,70px) solid #030407;pointer-events:none;z-index:1;transition:border-width .8s ease}
+.splash-film-finished .splash-letterbox{border-width:0}
+.splash-caption,.splash-heading{position:absolute;inset-inline:16px;bottom:clamp(84px,14vh,140px);margin:0;pointer-events:none}
+.splash-caption{color:#f6e4b8;font-size:clamp(21px,5vw,48px);font-weight:700;letter-spacing:.13em;text-shadow:0 2px 12px #000}
+.splash-caption.on{animation:splash-reveal .35s ease-out both}
+.splash-film:not(.splash-film-finished) .splash-heading{opacity:0}
+#splash-title{margin:0;padding-left:.13em;font:700 clamp(48px,min(13vw,18vh),134px)/1 Georgia,serif;letter-spacing:.13em;color:#f6e4b8;text-shadow:0 4px 25px #05060a}
+.splash-film-finished #splash-title{animation:splash-reveal .75s ease-out both}
+.splash-controls{position:absolute;inset-inline:12px;bottom:max(18px,env(safe-area-inset-bottom));z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.splash-controls button{min-height:44px;padding:8px 17px;border:1px solid #c4a977;border-radius:26px;background:#100e13e8;color:#fff0cf;font-weight:600}
+.splash-controls button:hover,.splash-controls button[aria-pressed=true]{background:#eed49d;color:#121019}
+.splash-controls button:focus-visible{outline:2px solid #f6e4b8;outline-offset:3px}
+.setup-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);width:min(100%,850px);border:1px solid #d9dfd4;border-radius:21px;overflow:hidden;background:#fffefa;box-shadow:0 22px 60px #183b3119}
+.setup-details{display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:#183b31;color:#f5f2e9;padding:clamp(24px,5vw,44px);overflow:hidden}
+.setup-details h2{font:700 clamp(30px,5vw,48px)/1 Georgia,serif;letter-spacing:-.045em;margin-bottom:16px}
+.setup-details p{max-width:29ch;font-size:15px;line-height:1.6;color:#deebe1}
+.setup-board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1;width:min(100%,230px);align-self:center;border:1px solid #ffffff42;border-radius:10px;overflow:hidden;transform:rotate(-8deg);margin:12px 0}
+.setup-board span{display:grid;place-items:center;background:#426357;color:#f9dfa3;font:clamp(28px,7vw,58px)/1 "Segoe UI Symbol",serif}
+.setup-board span:nth-child(even){background:#274b3e}
+.setup-form{padding:clamp(20px,5vw,42px);color:#21362e}
+#setup-title{font:700 clamp(28px,5vw,42px)/1.08 Georgia,serif;letter-spacing:-.035em;text-transform:none;color:inherit;margin:0 0 24px}
+.setup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.setup-fields label{display:grid;gap:6px;margin:0;color:inherit;font-weight:600}
+.setup-fields .wide{grid-column:1/-1}
+.setup-fields input,.setup-fields select{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid #bac8bd;border-radius:8px;background:#fff;color:var(--text);font:inherit;font-weight:400}
+.setup-fields input:focus-visible,.setup-fields select:focus-visible,.setup-actions button:focus-visible{outline:2px solid #416e58;outline-offset:2px}
+#setup-hint{margin:16px 0 0;color:#4e6559;font-size:14px;line-height:1.5}
+.setup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.setup-actions button{min-height:42px;border-radius:8px;font-weight:600}
+#start-game{flex:1;background:#235242;border-color:#235242;color:#fff}
+#start-game:hover{background:#193d31}
+.who{overflow-wrap:anywhere;min-width:0}
+.clock{flex-shrink:0}
+@media(max-width:640px){
+  .setup-card{grid-template-columns:1fr}
+  .setup-details{padding:18px 22px}
+  .setup-details h2{margin-bottom:5px}
+  .setup-details p{max-width:none}
+  .setup-board{display:none}
+}
+@media(prefers-reduced-motion:reduce){#splash *,#splash *::before,#splash *::after{animation:none;transition:none}}
 </style>
 </head>
-<body>
-<main>
+<body class="intro">
+<section class="intro-screen" id="splash" aria-labelledby="splash-title">
+  <div class="splash-art" aria-hidden="true">
+    <div class="splash-tableau">
+      <div class="splash-board"></div>
+      <span class="splash-piece king">&#9818;&#65038;</span>
+      <span class="splash-piece queen">&#9819;&#65038;</span>
+      <span class="splash-piece knight">&#9822;&#65038;</span>
+    </div>
+  </div>
+  <div class="splash-shade" aria-hidden="true"></div>
+  <div class="splash-letterbox" aria-hidden="true"></div>
+  <p class="splash-caption" aria-hidden="true"></p>
+  <div class="splash-heading">
+    <h1 id="splash-title">Chess</h1>
+  </div>
+  <div class="splash-controls">
+    <button id="splash-music" type="button" aria-pressed="false" hidden>Intro music</button>
+    <button id="skip-splash" type="button">Skip intro</button>
+  </div>
+  <audio src="./splash-music.mp3" preload="auto"></audio>
+</section>
+
+<section class="intro-screen" id="setup" aria-labelledby="setup-title" hidden>
+  <div class="setup-card">
+    <div class="setup-details">
+      <div>
+        <h2>Chess</h2>
+        <p>White moves first. Win by checkmate or on time in a timed game.</p>
+      </div>
+      <div class="setup-board" aria-hidden="true">
+        <span></span><span></span><span>&#9820;&#65038;</span>
+        <span></span><span>&#9822;&#65038;</span><span></span>
+        <span>&#9818;&#65038;</span><span></span><span></span>
+      </div>
+    </div>
+    <form class="setup-form" id="setup-form">
+      <h1 id="setup-title" tabindex="-1">Set up your game</h1>
+      <div class="setup-fields">
+        <label class="wide">Game mode
+          <select id="setup-mode" aria-describedby="setup-hint"></select>
+        </label>
+        <label class="wide"><span id="name-label">Your name</span><input id="player-name" maxlength="32" placeholder="Optional"></label>
+        <label class="wide" id="opponent-field" hidden>Black player name<input id="opponent-name" maxlength="32" placeholder="Optional"></label>
+        <label id="setup-color-field">Your colour
+          <select id="setup-color"></select>
+        </label>
+        <label>Clock
+          <select id="setup-time"></select>
+        </label>
+        <label id="setup-level-field" class="wide">Difficulty
+          <select id="setup-level"></select>
+        </label>
+      </div>
+      <p id="setup-hint"></p>
+      <div class="setup-actions">
+        <button id="start-game" type="submit">Start game</button>
+        <button id="back-to-game" type="button" hidden>Back to game</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<main id="game-screen" aria-labelledby="game-title" tabindex="-1" hidden>
   <div id="left">
     <div class="bar"><span class="who" id="topName"></span><span class="cap" id="topCap"></span><span class="clock" id="topClock"></span></div>
     <div id="stage"><div id="board"></div></div>
     <div class="bar"><span class="who" id="botName"></span><span class="cap" id="botCap"></span><span class="clock" id="botClock"></span></div>
   </div>
   <aside>
-    <div class="card"><h1>Chess</h1><div id="status"></div></div>
+    <div class="card"><h1 id="game-title">Chess</h1><div id="status"></div></div>
     <div class="card">
       <label>Mode <select id="mode"><option value="ai">Vs Computer</option><option value="pvp">2 Players</option><option value="online">Online</option></select></label>
       <div id="online" hidden>
@@ -95,6 +216,7 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
       <div class="btns">
         <button id="new">New game</button><button id="undo">Undo</button>
         <button id="flip">Flip board</button><button id="pgn">Copy moves</button>
+        <button id="game-setup" type="button">Game setup</button>
       </div>
     </div>
     <div class="card"><h1>Moves</h1><div id="moves"></div></div>
@@ -105,10 +227,10 @@ button:disabled,select:disabled{opacity:.45;cursor:default}
       <div id="log" aria-live="polite"></div>
       <form id="say"><input id="msg" maxlength="300" autocomplete="off" placeholder="Type a message"><button id="sendMsg">Send</button></form>
     </section>
+  <div id="promo"><div></div></div>
 </main>
-<div id="promo"><div></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script id="engine">
 // Board: 64 cells, 0 = a8 ... 63 = h1. White pieces uppercase.
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -342,11 +464,14 @@ function bestMove(s, level, seen = {}) {
 }
 </script>
 
+<script src="./splash.js"></script>
 <script>
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const glyph = t => GLYPH[t] + "\uFE0E";
 const $ = id => document.getElementById(id);
 let state, history, sans, selected, flipped, over, clocks, timer, lastTick, seen, aiJob, opts, picking;
+let playerName = "", opponentName = "", friendName = "";
+const cleanName = value => typeof value === "string" ? value.trim().slice(0, 32) : "";
 
 const isAI = () => opts.mode === "ai" && state.turn !== opts.color;
 
@@ -485,6 +610,7 @@ function leave() {
   conn = role = null;
   roomCode = "";
   room = game = player = lastAction = null;
+  friendName = "";
   ready = hadLink = false;
   stopMic(); stopFriendVoice(); note("");
   closePeer();
@@ -663,11 +789,12 @@ function startOnline() {
 }
 
 function sendSync() {
-  send({ t: "sync", id: game.id, ply: history.length, action: lastAction, left: clocks[opts.color] });
+  send({ t: "sync", id: game.id, ply: history.length, action: lastAction, left: clocks[opts.color], name: playerName });
 }
 
 function resume(msg) {
   if (!game || msg.id !== game.id) return;
+  friendName = cleanName(msg.name);
   // Turns alternate, so only the last action can be missing on the other board.
   if (msg.action) receiveAction(msg.action);
   if (msg.ply === history.length && state.turn !== opts.color && opts.time && !over && Number.isFinite(msg.left))
@@ -849,6 +976,16 @@ function renderClocks() {
   }
 }
 
+function boardName(color) {
+  const side = color === "w" ? "White" : "Black";
+  if (opts.mode === "pvp") {
+    const name = color === "w" ? playerName : opponentName;
+    return name ? `${name} · ${side}` : side;
+  }
+  const name = color === opts.color ? playerName || "You" : opts.mode === "ai" ? "Computer" : friendName || "Friend";
+  return `${name} · ${side}`;
+}
+
 function render() {
   const el = $("board"), last = history.length ? history[history.length - 1].move : null;
   const targets = selected === null ? [] : legalMoves(state).filter(m => m.from === selected).map(m => m.to);
@@ -878,8 +1015,7 @@ function render() {
   }
   const top = flipped ? "w" : "b";
   for (const [pos, c] of [["top", top], ["bot", other(top)]]) {
-    const name = c === "w" ? "White" : "Black";
-    $(pos + "Name").textContent = opts.mode === "pvp" ? name : c === opts.color ? "You" : opts.mode === "ai" ? "Computer" : "Friend";
+    $(pos + "Name").textContent = boardName(c);
     const caps = history.map(h => h.move.cap).filter(x => x && colorOf(x) !== c);
     caps.sort((a, b) => VAL[a.toLowerCase()] - VAL[b.toLowerCase()]);
     $(pos + "Cap").textContent = caps.map(x => glyph(x.toLowerCase())).join("");
@@ -932,7 +1068,63 @@ for (const id of ["color", "level", "time"]) $(id).onchange = () => {
   if (!online()) newGame();
   else if (role === "host" && connected()) startOnline();
 };
-newGame();
+
+const setupOptions = ["mode", "color", "time", "level"];
+for (const id of setupOptions) {
+  $("setup-" + id).replaceChildren(...Array.from($(id).options, option => option.cloneNode(true)));
+}
+
+function renderSetupFields() {
+  const mode = $("setup-mode").value;
+  $("name-label").textContent = mode === "pvp" ? "White player name" : "Your name";
+  $("opponent-field").hidden = mode !== "pvp";
+  $("setup-color-field").hidden = mode === "pvp";
+  $("setup-level-field").hidden = mode !== "ai";
+  $("setup-hint").textContent = {
+    ai: "Choose your side and the computer’s difficulty.",
+    pvp: "Take turns on this device. Both players share the board.",
+    online: "Create a room or enter a friend’s code on the board. The host chooses the colours and clock."
+  }[mode];
+}
+
+function openSetup() {
+  for (const id of setupOptions) $("setup-" + id).value = $(id).value;
+  $("player-name").value = playerName;
+  $("opponent-name").value = opponentName;
+  $("back-to-game").hidden = !state;
+  renderSetupFields();
+  $("splash").hidden = $("game-screen").hidden = true;
+  document.body.classList.add("intro");
+  $("setup").hidden = false;
+  $("setup-title").focus();
+}
+
+function showGame() {
+  $("setup").hidden = true;
+  document.body.classList.remove("intro");
+  $("game-screen").hidden = false;
+}
+
+$("setup-mode").onchange = renderSetupFields;
+$("setup-form").onsubmit = event => {
+  event.preventDefault();
+  leave();
+  for (const id of setupOptions) $(id).value = $("setup-" + id).value;
+  playerName = cleanName($("player-name").value);
+  opponentName = cleanName($("opponent-name").value);
+  say("Create a game, or enter your friend's code.");
+  showGame();
+  newGame();
+  $("game-screen").focus();
+};
+$("back-to-game").onclick = () => { showGame(); $("game-setup").focus(); };
+$("game-setup").onclick = openSetup;
+$("skip-splash").onclick = openSetup;
+if (window.startChessSplash) {
+  window.startChessSplash($("splash"), openSetup);
+} else {
+  setTimeout(() => { if (!$("splash").hidden) openSetup(); }, 2500);
+}
 </script>
 </body>
 </html>
