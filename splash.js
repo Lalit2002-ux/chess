@@ -4,10 +4,11 @@
 (() => {
   const LENGTH = 19.2;
   const STRIKE = 11.2, KING_HIT = 14.4, TITLE = 15.2;
-  const CAPTIONS = [[1.2, 3.1], [3.6, 5.5, 'Two armies'], [8.95, 10.35, 'One move'], [13.0, 14.95, 'Checkmate']];
+  const CAPTIONS = [[3.6, 5.5, 'Two armies'], [8.95, 10.35, 'One move'], [13.0, 14.95, 'Checkmate']];
 
   const CSS = `
 @font-face{font-family:SplashCinzel;font-weight:600;src:url(data:font/woff2;base64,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) format("woff2")}
+#splash .splash-controls{display:none}
 #splash.cine{background:#000}
 #splash.cine .splash-tableau{display:none}
 #splash.cine .splash-art{background:#000}
@@ -16,31 +17,41 @@
 #splash.cine.cine-title .splash-letterbox{border-block-width:0}
 #splash.cine .splash-caption{bottom:clamp(88px,15vh,150px);font:600 clamp(17px,3.1vw,40px)/1.2 SplashCinzel,Georgia,serif;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:#f3e6cb;text-shadow:0 0 28px #000,0 2px 10px #000;opacity:0;transition:opacity .35s;animation:none}
 #splash.cine .splash-caption.on{opacity:1;animation:cine-track 2.4s cubic-bezier(.15,.6,.3,1) both}
-@keyframes cine-track{from{letter-spacing:.2em;filter:blur(5px)}25%{filter:none}to{letter-spacing:.36em}}
+@keyframes cine-track{from{letter-spacing:.24em}to{letter-spacing:.37em}}
+#splash.cine .splash-caption i{font-style:normal;white-space:pre;display:inline-block;animation:cine-letter .6s calc(var(--i)*38ms) cubic-bezier(.2,.7,.2,1) both}
+@keyframes cine-letter{from{opacity:0;filter:blur(9px);translate:0 .28em}}
 #splash.cine .splash-heading{bottom:auto;top:50%;translate:0 -50%;opacity:0}
 #splash.cine.cine-title .splash-heading{opacity:1}
-#splash.cine #splash-title{font:600 clamp(54px,15vw,220px)/1.05 SplashCinzel,Georgia,serif;letter-spacing:.16em;padding-left:.16em;text-transform:uppercase;color:transparent;text-shadow:none;animation:none;
-background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 130% 0/250% 100% no-repeat,linear-gradient(180deg,#fff3cf 12%,#e7c27a 42%,#9a6a2c 56%,#f0d191 72%,#b98a45 92%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 3px #000c) drop-shadow(0 0 26px #000a)}
-#splash.cine.cine-title #splash-title{animation:cine-title 3.6s cubic-bezier(.12,.75,.2,1) both,cine-sheen 1.9s .55s ease-in-out both}
-@keyframes cine-title{from{letter-spacing:.42em;padding-left:.42em;opacity:0;scale:1.12}22%{opacity:1}to{letter-spacing:.16em;padding-left:.16em;scale:1}}
-@keyframes cine-sheen{from{background-position:130% 0,0 0}to{background-position:-40% 0,0 0}}
+#splash.cine #splash-title{font:600 clamp(54px,15vw,220px)/1.05 SplashCinzel,Georgia,serif;letter-spacing:0;padding:0;text-transform:uppercase;text-shadow:none;animation:none;display:flex;justify-content:center;gap:.15em;perspective:900px;filter:drop-shadow(0 3px 3px #000c) drop-shadow(0 0 26px #000a)}
+#splash.cine #splash-title i{font-style:normal;color:transparent;background:linear-gradient(105deg,transparent 40%,#fffef8 50%,transparent 60%) 140% 0/300% 100% no-repeat,linear-gradient(180deg,#fff6da 12%,#edcb86 40%,#94622a 55%,#f3d798 70%,#b98a45 92%);-webkit-background-clip:text;background-clip:text}
+#splash.cine.cine-title #splash-title i{animation:cine-rise 1.1s calc(var(--i)*85ms) cubic-bezier(.13,.8,.2,1) both,cine-sheen 1.1s calc(.95s + var(--i)*130ms) ease-in-out both}
+@keyframes cine-rise{from{opacity:0;transform:translateY(.38em) rotateX(-75deg) scale(1.25);filter:blur(14px) brightness(1.5)}55%{filter:blur(0) brightness(1.15)}to{opacity:1;transform:none;filter:none}}
+@keyframes cine-sheen{from{background-position:140% 0,0 0}to{background-position:-40% 0,0 0}}
+#splash.cine.cine-title .splash-heading{animation:cine-drift 4s linear both}
+@keyframes cine-drift{from{scale:.965}to{scale:1.035}}
+#splash.cine .splash-heading::after{content:"";display:block;height:2px;width:min(62vw,820px);margin:clamp(10px,2.2vh,24px) auto 0;background:linear-gradient(90deg,transparent,#f3d798 30%,#fff8e2 50%,#f3d798 70%,transparent);scale:0 1}
+#splash.cine.cine-title .splash-heading::after{animation:cine-line 1.5s .5s cubic-bezier(.15,.75,.2,1) both}
+@keyframes cine-line{from{scale:0 1;opacity:0}to{scale:1 1;opacity:.85}}
 .cine-fade{position:absolute;inset:0;z-index:3;background:#f1eee5;opacity:0;pointer-events:none}
-.cine-gate{position:absolute;inset:0;z-index:2;display:grid;place-content:end center;justify-items:center;gap:14px;padding-bottom:clamp(96px,17vh,170px);transition:opacity .5s}
-.cine-gate[hidden]{display:none}
-.cine-gate button{font:600 clamp(16px,2vw,21px)/1 SplashCinzel,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;padding:21px 34px 20px 38px;color:#f8e8c4;background:#0b0806b8;border:1px solid #d5ae69;border-radius:2px;cursor:pointer;box-shadow:0 0 44px #d99a3d3d,inset 0 0 22px #d99a3d24;transition:background .25s,color .25s,box-shadow .25s}
-.cine-gate button:hover{background:#e9c988;color:#140d05;box-shadow:0 0 70px #e9b45f80}
-.cine-gate button:focus-visible{outline:2px solid #fff3d2;outline-offset:5px}
-.cine-gate p{margin:0;font:15px/1.4 Georgia,serif;color:#d9ccb2;text-shadow:0 1px 8px #000}
-#splash.cine .splash-controls{justify-content:flex-end;inset-inline:18px;opacity:.85}
-#splash.cine .splash-controls button{background:#0b0806a8;color:#fff0cf;border-color:#c4a97780;font-size:14px}
-#splash.cine .splash-controls button:hover{background:#eed49d;color:#121019}
-#splash.cine .splash-controls button[hidden]{display:none}`;
+`;
+
+  // One element per letter, read by screen readers as a single word.
+  function letters(el, text) {
+    el.replaceChildren(...[...text].map((c, n) => {
+      const i = document.createElement('i');
+      i.textContent = c;
+      i.setAttribute('aria-hidden', 'true');
+      i.style.setProperty('--i', n);
+      return i;
+    }));
+  }
 
   window.startChessSplash = (splash, onEnd) => {
     const $ = s => splash.querySelector(s);
     const music = $('audio'), soundButton = $('#splash-music'), caption = $('.splash-caption');
     const events = new AbortController(), { signal } = events;
     let finished = false, film, frame, timer;
+    const plainTitle = () => { const h = $('#splash-title'); if (h.hasAttribute('aria-label')) { h.textContent = h.getAttribute('aria-label'); h.removeAttribute('aria-label'); } };
 
     const style = document.createElement('style');
     style.textContent = CSS;
@@ -55,6 +66,7 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
       events.abort();
       film?.dispose();
       onEnd();
+      plainTitle();
       style.remove();
     }
     $('#skip-splash').onclick = finish;
@@ -67,8 +79,9 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
       film?.dispose();
       film = null;
       music.pause();
+      plainTitle();
       splash.classList.remove('cine', 'cine-title');
-      splash.querySelectorAll('.cine-gate,.cine-fade').forEach(e => e.remove());
+      splash.querySelectorAll('.cine-fade').forEach(e => e.remove());
       caption.textContent = '';
       soundButton.hidden = true;
       clearTimeout(timer);
@@ -77,13 +90,22 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
 
     splash.classList.add('cine');
+    const heading = $('#splash-title'), title = heading.textContent;
+    heading.setAttribute('aria-label', title);
+    letters(heading, title);
     const fade = document.createElement('div');
     fade.className = 'cine-fade';
-    const gate = document.createElement('div');
-    gate.className = 'cine-gate';
-    gate.hidden = true;
-    gate.innerHTML = '<button type="button">Play intro</button><p>Best with sound on</p>';
-    splash.append(fade, gate);
+    splash.append(fade);
+
+    // Hold the whole score in memory, so it can be joined at any point.
+    let scoreUrl;
+    const source = music.dataset.source || (music.dataset.source = music.src);
+    const score = fetch(source).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+      if (finished) return;
+      scoreUrl = URL.createObjectURL(b);
+      music.src = scoreUrl;
+      signal.addEventListener('abort', () => URL.revokeObjectURL(scoreUrl));
+    }).catch(() => {});
 
     const script = document.createElement('script');
     script.src = './three-r128.min.js';
@@ -94,6 +116,8 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
       try {
         film = await makeFilm(window.THREE, $('.splash-art'), () => finished, still);
         if (finished) return film?.dispose();
+        await Promise.race([score, new Promise(r => setTimeout(r, 2500))]);
+        if (finished) return;
         clearTimeout(timer);
         roll();
       } catch (error) {
@@ -104,38 +128,24 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
     document.head.append(script);
     signal.addEventListener('abort', () => script.remove());
 
+    // The film starts by itself. Where the browser blocks sound until the visitor
+    // touches the page, it plays silently and the score joins in on the first tap or key.
     function roll() {
-      let playing = false, base = 0, shown = null, last = performance.now(), idle = 0;
-      const soundLabel = () => {
-        soundButton.textContent = music.muted ? 'Sound off' : 'Sound on';
-        soundButton.setAttribute('aria-pressed', String(!music.muted));
+      let base = 0, shown = null, last = performance.now(), idle = 0, playing = false, heard = false, trying = false, fixed = 0;
+      const now_ = () => (performance.now() - base) / 1000;
+      const start = () => { if (playing || finished) return; playing = true; base = performance.now(); frame = requestAnimationFrame(tick); };
+      const join = () => {
+        if (heard || trying || finished || !playing) return;
+        trying = true;
+        music.currentTime = now_();
+        music.play().then(() => { if (!finished) { music.currentTime = now_(); heard = true; } }, () => {}).finally(() => { trying = false; });
       };
-      const start = () => {
-        playing = true;
-        base = performance.now();
-        gate.hidden = true;
-        soundButton.hidden = Boolean(music.error);
-        soundLabel();
-      };
-      soundButton.onclick = () => { music.muted = !music.muted; soundLabel(); };
-      gate.querySelector('button').onclick = () => {
-        music.currentTime = 0;
-        // Start on the first audible sample, or silently if sound fails.
-        Promise.race([music.play(), new Promise(r => setTimeout(r, 1200))]).catch(() => {}).then(() => { if (!playing && !finished) start(); });
-      };
+      for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, join, { signal });
       document.addEventListener('visibilitychange', () => {
         if (!playing) return;
         if (document.hidden) { idle = performance.now(); music.pause(); }
-        else { base += performance.now() - idle; music.play().catch(() => {}); }
+        else { base += performance.now() - idle; if (heard) music.play().catch(() => {}); }
       }, { signal });
-
-      // Browsers only allow sound after a click, so ask for one when autoplay is refused.
-      music.muted = false;
-      music.currentTime = 0;
-      const invite = () => { if (!playing) { music.pause(); gate.hidden = false; } };
-      const opened = performance.now();
-      music.play().then(() => { if (!finished && gate.hidden) start(); }, invite);
-      setTimeout(() => { if (!finished && !playing && gate.hidden) invite(); }, 1500);
 
       const tick = now => {
         if (finished || !film) return;
@@ -143,11 +153,12 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
         const gap = now - last;
         last = now;
         film.pace(gap);
-        if (!playing) return film.idle((now - opened) / 1000);
         let t = (now - base) / 1000;
-        if (!music.paused && !music.ended && music.currentTime > 0) {
+        if (heard && !music.paused && !music.ended && !music.seeking && music.currentTime > 0) {
           const off = music.currentTime - t;
-          base -= Math.abs(off) > .25 ? off * 1000 : off * 60;
+          // Small drift: ease the picture to the sound. Large gap: move the sound, never the picture.
+          if (Math.abs(off) < .25) base -= off * 60;
+          else if (now - fixed > 1000) { fixed = now; music.currentTime = t; }
           t = (now - base) / 1000;
         }
         t = Math.max(0, t);
@@ -157,12 +168,20 @@ background:linear-gradient(100deg,transparent 42%,#fffdf4 50%,transparent 58%) 1
         if (line !== shown) {
           shown = line;
           caption.classList.remove('on');
-          if (line) { void caption.offsetWidth; caption.textContent = line[2]; caption.classList.add('on'); }
+          if (line) { void caption.offsetWidth; letters(caption, line[2]); caption.classList.add('on'); }
         }
         splash.classList.toggle('cine-title', t >= TITLE);
         fade.style.opacity = Math.max(0, Math.min(1, (t - 18.45) / .7));
       };
-      frame = requestAnimationFrame(tick);
+      music.muted = false;
+      music.currentTime = 0;
+      music.play().then(() => {
+        if (finished) return;
+        if (playing) music.currentTime = now_();
+        heard = true;
+        start();
+      }, start);
+      setTimeout(start, 700);
     }
   };
 
@@ -229,13 +248,13 @@ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(
     const WOOD = NOISE + `
 vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour, w roughness offset
   vec3 q=p+vec3(s*3.7,s*1.9,s*2.3);
-  float w=n3(q*vec3(2.2,.35,2.2))*1.1+n3(q*vec3(7.,.9,7.))*.22;
+  float w=n3(q*vec3(2.,.25,2.))*1.0+n3(q*vec3(8.,.5,8.))*.14;
   float ring=length(p.xz+vec2(.75+.4*fract(s*7.1),.4*fract(s*3.3)-.2))*freq+w*3.;
   float r=fract(ring);r=smoothstep(.05,.8,r)*(1.-smoothstep(.86,1.,r));
   float fw=length(fwidth(p))*70.;float fine=1.-smoothstep(.35,1.2,fw);
-  float fib=mix(.5,n3(q*vec3(95.,3.,95.)),fine);
-  float pore=smoothstep(.70,.95,n3(q*vec3(60.,4.,60.)))*fine;
-  vec3 c=mix(a,b,clamp(r*.42+(fib-.5)*.5+(n3(q*1.7)-.5)*.35,0.,1.));
+  float fib=mix(.5,n3(q*vec3(120.,2.5,120.))*.65+n3(q*vec3(46.,1.2,46.))*.35,fine);
+  float pore=smoothstep(.70,.95,n3(q*vec3(170.,7.,170.)))*fine;
+  vec3 c=mix(a,b,clamp(r*.42+(fib-.5)*.5+(n3(q*vec3(5.,.3,5.))-.5)*.3,0.,1.));
   c*=1.-pore*.2;return vec4(c,(fib-.5)*.10+pore*.12);}`;
     const materials = [];
     function woodMaterial(a, b, freq, rough, s, env) {
@@ -254,7 +273,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       materials.push(m);
       return m;
     }
-    const boxwood = s => woodMaterial('#dcb17a', '#a8723a', 7, .38, s, .6);
+    const boxwood = s => woodMaterial('#dcb17a', '#9c6630', 13, .34, s, .6);
     const ebony = s => woodMaterial('#2a1a12', '#0d0705', 11, .30, s, .8);
 
     /* ---------- board: one slab, shaded square by square ---------- */
@@ -561,11 +580,25 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
     dust.frustumCulled = false;
     scene.add(dust);
 
+    // golden embers that rise with the title
+    const EMBERS = 260, emberGeometry = new THREE.BufferGeometry();
+    emberGeometry.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: EMBERS * 3 }, (_, i) => i % 3 === 1 ? rnd() : (rnd() - .5) * 7), 3));
+    emberGeometry.setAttribute('k', new THREE.Float32BufferAttribute(Array.from({ length: EMBERS }, rnd), 1));
+    const emberMaterial = new THREE.ShaderMaterial({
+      uniforms: { t: { value: 0 }, px: { value: 1 } },
+      vertexShader: 'attribute float k;uniform float t,px;varying float a;void main(){float life=1.6+k*2.2,q=t-k*1.1;float u=mod(q,life)/life;vec3 p=position;p.y=p.y*.4+u*(1.2+k*1.8);p.x+=sin(q*(1.+k)+k*50.)*.22*u+u*.3;p.z=p.z*.8-1.6+cos(q*1.3+k*80.)*.2*u;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;a=step(0.,q)*smoothstep(0.,.12,u)*(1.-smoothstep(.45,1.,u))*(.6+.4*sin(q*18.+k*99.));gl_PointSize=px*(.007+.010*k*k)/-m.z;}',
+      fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.48,.14)*a*7.*exp(-d*d*5.),1.);}',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const embers = new THREE.Points(emberGeometry, emberMaterial);
+    embers.frustumCulled = false;
+    scene.add(embers);
+
     // puff of wood dust at the strike
     const puffMaterial = new THREE.ShaderMaterial({
-      uniforms: { tau: { value: 0 }, lit: { value: 1 } },
+      uniforms: { dense: { value: .5 }, tau: { value: 0 }, lit: { value: 1 } },
       vertexShader: 'varying vec2 u;varying float s;uniform float tau;void main(){u=uv;s=instanceMatrix[3].w;vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.);float k=length(instanceMatrix[0].xyz);c.xy+=position.xy*k;gl_Position=projectionMatrix*c;s=k;}',
-      fragmentShader: NOISE + 'varying vec2 u;varying float s;uniform float tau,lit;void main(){vec2 p=u*2.-1.;float d=dot(p,p);float n=n3(vec3(u*3.+s*9.,tau*.8))*.65+n3(vec3(u*8.+s*5.,tau))*.35;float a=smoothstep(1.,.1,d)*smoothstep(.25,.85,n+.25*(1.-d))*exp(-tau*2.6)*.5;gl_FragColor=vec4(vec3(.42,.30,.19)*lit,a);}',
+      fragmentShader: NOISE + 'varying vec2 u;varying float s;uniform float tau,lit,dense;void main(){vec2 p=u*2.-1.;float d=dot(p,p);float n=n3(vec3(u*3.+s*9.,tau*.8))*.65+n3(vec3(u*8.+s*5.,tau))*.35;float a=smoothstep(1.,.1,d)*smoothstep(.25,.85,n+.25*(1.-d))*exp(-tau*2.6)*dense;gl_FragColor=vec4(vec3(.42,.30,.19)*lit,a);}',
       transparent: true, depthWrite: false
     });
     const PUFFS = 22, puffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), puffMaterial, PUFFS);
@@ -588,6 +621,8 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       }],
       [3.2, 5.6, (t, u) => { // the armies revealed, backlit
         const e = 1 - Math.pow(1 - u, 2.2);
+        // on a phone held upright, look over the white army towards the black one
+        if (camera.aspect < 1) return { pos: [mix(-.9, .1, e), mix(1.7, 2.9, e), mix(8.4, 7.3, e)], at: [0, mix(.7, .2, e), 0], fov: 32, focus: mix(5.2, 6.2, e), kpos: [-1.5, 6.5, -9], kat: [0, 0, .3], kang: .48, kint: 3, kcol: WARM, rim: .6, rpos: [5, 4, -6], fill: .03, env: .75, vol: 1.1, blur: .6, exp: 1.0 + .9 * Math.exp(-(t - 3.2) * 7) };
         return { pos: [mix(-7.4, -5.5, e), mix(.4, .86, e), mix(.5, .05, e)], at: [0, mix(.8, .58, e), 0], fov: 46, focus: 3.6, kpos: [9, 5.2, -.6], kat: [-1, 0, 0], kang: .44, kint: 2.7, kcol: WARM, rim: .55, rpos: [-4, 5, 7], fill: .03, env: .75, vol: 1.25, blur: .5, exp: 1.0 + .9 * Math.exp(-(t - 3.2) * 7) };
       }],
       [5.6, 6.4, (t, u) => ({ pos: [mix(2.0, 1.75, u), .42, mix(-1.35, -1.1, u)], at: [.52, .48, .75], fov: 30, focus: 2.4, kpos: [-4, 7, 6], kat: [.5, 0, .8], kang: .36, kint: 3, kcol: WARM, rim: .7, rpos: [6, 3, 4], fill: .04, env: .6, vol: .9, blur: .9, exp: 1.05 })],
@@ -615,6 +650,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
     ];
     const HITS = [[3.2, .035, 5], [6.0, .022, 9], [6.8, .022, 9], [7.6, .02, 9], [8.4, .035, 9], [STRIKE, .085, 3.4], [KING_HIT, .04, 7], [TITLE, .02, 4]];
 
+    const THUDS = [[6.0, 'e4', .035], [6.8, 'e5', .035], [7.6, 'c4', .03], [8.4, 'f6', .07], [STRIKE, 'f7', .13], [KING_HIT, 'e7', .09]].map(([t, q, k]) => [t, ...sq(q), k]);
     /* ---------- pose everything for time t ---------- */
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(0, 0, 0), S = V(1, 1, 1);
     function pose(t) {
@@ -655,7 +691,6 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
         pivot.quaternion.set(path[o + 3], path[o + 4], path[o + 5], path[o + 6]).slerp(Q.set(path[o + 10], path[o + 11], path[o + 12], path[o + 13]), u);
       }
       chips.visible = broken;
-      puffs.visible = broken && t < 12.8;
       if (broken) {
         chipData.forEach((c, i) => {
           const land = (c.v[1] + Math.sqrt(c.v[1] * c.v[1] + 19.6 * (c.p[1] - .012))) / 9.8, s = Math.min(tau, land);
@@ -663,14 +698,37 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
           chips.setMatrixAt(i, M);
         });
         chips.instanceMatrix.needsUpdate = true;
+      }
+      const thud = THUDS.find(h => t >= h[0] && t < h[0] + 1.6), strike = thud && thud[0] === STRIKE;
+      puffs.visible = Boolean(thud);
+      if (thud) {
+        const life = strike ? tau : (t - thud[0]) * .75, g = 1 - Math.exp(-life * 5), king_ = thud[0] === KING_HIT;
         puffData.forEach((c, i) => {
-          const g = 1 - Math.exp(-tau * 5);
-          M.makeScale(1, 1, 1).multiplyScalar(c.s * (.5 + 2.2 * g)).setPosition(1.5 + c.v.x * g * .55, .3 + c.h + c.v.y * g * .5, -2.5 + c.v.z * g * .55);
+          const a = i / PUFFS * 6.283 + c.h, out = (king_ ? .45 : .3) + g * (.35 + c.s * .7);
+          M.identity();
+          if (strike) M.makeScale(1, 1, 1).multiplyScalar(c.s * (.5 + 2.2 * g)).setPosition(1.5 + c.v.x * g * .55, .3 + c.h + c.v.y * g * .5, -2.5 + c.v.z * g * .55);
+          else M.multiplyScalar(c.s * (.35 + 1.1 * g)).setPosition(thud[1] + Math.cos(a) * out, .05 + c.h * .22 * g, thud[2] + Math.sin(a) * out * (king_ ? 1.8 : 1));
           M.elements[15] = 1;
           puffs.setMatrixAt(i, M);
         });
         puffs.instanceMatrix.needsUpdate = true;
-        puffMaterial.uniforms.tau.value = tau;
+        puffMaterial.uniforms.tau.value = life;
+        puffMaterial.uniforms.dense.value = strike ? .5 : king_ ? .34 : .2;
+      }
+      // a heavy landing makes the pieces around it jump and rattle
+      for (const m of all) {
+        if (m === king || m === queen || m === victim || MOVES.some(v => v.m === m && t >= v.t0 && t < v.t1 + .15)) continue;
+        let hop = 0, tilt = 0;
+        for (const [at, x, z, k] of THUDS) {
+          const e = t - at;
+          if (e < 0 || e > 1.3) continue;
+          const d = Math.hypot(m.position.x - x, m.position.z - z), late = e - d * .018, a = k * Math.exp(-d * .55);
+          if (late > 0) { hop += a * .5 * Math.max(0, Math.sin(late * 34)) * Math.exp(-late * 11); tilt += a * Math.sin(late * 27 + d * 3) * Math.exp(-late * 5.5); }
+        }
+        if (!m.userData.rest) m.userData.rest = m.quaternion.clone();
+        m.position.y += hop - (m.userData.hop || 0) * (MOVES.some(v => v.m === m) ? 0 : 1);
+        m.userData.hop = hop;
+        m.quaternion.setFromAxisAngle(P.set(Math.sin(m.id), 0, Math.cos(m.id)), tilt).multiply(m.userData.rest);
       }
       all.forEach((m, i) => feet[i].set(m.position.x, m.position.z, m.visible && (m !== king || a < .2) ? clamp(1 - m.position.y * 3) : 0));
       feet[32].set(kx, -2.5, smooth(1.2, 1.6, a) * .8);
@@ -683,7 +741,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
     const main = new THREE.WebGLMultisampleRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     main.samples = 4;
     main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
-    const reflection = target({ depthBuffer: true }), haze = target(), haze2 = target(), lens = target();
+    const reflection = target({ depthBuffer: true }), half = target(), lens0 = target(), film = target(), graded = target({ type: THREE.UnsignedByteType }), streak = target(), streak2 = target(), haze = target(), haze2 = target(), lens = target();
     const glow = [4, 8, 16, 32].map(d => ({ d, a: target(), b: target() }));
     boardUniforms.refl.value = reflection.texture;
     const U = { dep: { value: main.depthTexture }, near: { value: camera.near }, far: { value: camera.far }, focus: { value: 3 }, blur: { value: 1 }, asp: { value: 2 } };
@@ -706,38 +764,65 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
         }
         gl_FragColor=vec4(sum*st*amt*.016,1.);}`);
     const softPass = pass({ tex: { value: null }, px: { value: new THREE.Vector2() } }, 'uniform sampler2D tex;uniform vec2 px;void main(){vec4 c=vec4(0.);float w=0.;for(int i=-3;i<=3;i++){float k=exp(-float(i*i)*.18);c+=texture2D(tex,v+px*float(i))*k;w+=k;}gl_FragColor=c/w;}');
-    const lensPass = pass({ ...U, tex: { value: main.texture } }, LENS + `uniform sampler2D tex;
+    const halfPass = pass({ tex: { value: main.texture }, px: { value: new THREE.Vector2() } }, 'uniform sampler2D tex;uniform vec2 px;void main(){vec3 s=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec3 c=min(texture2D(tex,v+px*(vec2(float(i-(i/2)*2),float(i/2))-.5)*1.5).rgb,vec3(20.));float k=1./(1.+max(c.r,max(c.g,c.b))*.25);s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}');
+    const lensPass = pass({ ...U, tex: { value: half.texture } }, LENS + `uniform sampler2D tex;
       void main(){
         float d=dist(v),r=coc(d);vec3 sum=min(texture2D(tex,v).rgb,vec3(24.));float w=1.,fg=0.;
-        float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
-        for(int i=1;i<=54;i++){
-          float k=sqrt(float(i)/54.),a=float(i)*2.39996+j*.35;vec2 o=vec2(cos(a)/asp,sin(a))*k*.017;
+        for(int i=1;i<=72;i++){
+          float k=sqrt(float(i)/72.),a=float(i)*2.39996;vec2 o=vec2(cos(a)/asp,sin(a))*k*.017;
           float qd=dist(v+o),qr=coc(qd);if(qd>d)qr=min(qr,r*1.6);
           float m=smoothstep(k*.017-.0016,k*.017+.0008,qr);
           vec3 c=min(texture2D(tex,v+o).rgb,vec3(24.));float hl=1.+min(3.,dot(c,vec3(.3))*.7);
           sum+=mix(sum/w,c,m)*mix(1.,hl,m);w+=mix(1.,hl,m);if(qd<d-.12)fg+=m*step(.002,qr);
         }
-        gl_FragColor=vec4(sum/w,clamp(max(r/.0032,fg/9.),0.,1.));}`);
+        gl_FragColor=vec4(sum/w,clamp(max(r/.0032,fg/12.),0.,1.));}`);
+    // closes the gaps between lens samples, so highlights become smooth discs
+    const fillPass = pass({ ...U, tex: { value: lens0.texture } }, LENS + `uniform sampler2D tex;
+      void main(){vec4 c=texture2D(tex,v);float k=max(coc(dist(v))/.017,c.a*.35)*.0030;vec4 s=c;float w=1.;
+        for(int i=0;i<12;i++){float a=float(i)*2.0944+(i>5?1.047:0.)*1.,q=i>5?1.:.55;a=float(i)*1.0472+(i>5?.5236:0.);vec4 x=texture2D(tex,v+vec2(cos(a)/asp,sin(a))*k*q);float m=1.-min(1.,abs(x.a-c.a)*1.5);s+=x*m;w+=m;}
+        gl_FragColor=s/w;}`);
+    // 180-degree shutter: blur along the true path of the camera and of the piece in motion
+    const shutterPass = pass({ dep: U.dep, tex: { value: main.texture }, lens: { value: lens.texture }, ip: { value: new THREE.Matrix4() }, old: { value: new THREE.Matrix4() }, heroInv: { value: new THREE.Matrix4() }, heroOld: { value: new THREE.Matrix4() }, hero: { value: 0 } },
+      `uniform sampler2D dep,tex,lens;uniform mat4 ip,old,heroInv,heroOld;uniform float hero;
+      vec3 pic(vec2 p){vec4 b=texture2D(lens,p);return mix(texture2D(tex,p).rgb,b.rgb,smoothstep(.12,.7,b.a));}
+      void main(){
+        vec4 w=ip*vec4(vec3(v,texture2D(dep,v).x)*2.-1.,1.);w/=w.w;vec4 q=heroInv*w;
+        if(hero>.5&&length(q.xz)<.42&&q.y>.004&&q.y<1.85)w=heroOld*q;
+        vec4 o=old*w;vec2 d=(v-(o.xy/o.w*.5+.5));float l=length(d);if(l>.05)d*=.05/l;
+        vec3 c=pic(v);
+        if(l>.0007){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=0;i<12;i++)c+=pic(clamp(v+d*((float(i)+.5+j)/12.-.5),0.,1.));c/=13.;}
+        gl_FragColor=vec4(c,1.);}`);
     const brightPass = pass({ tex: { value: null }, hz: { value: haze.texture } }, 'uniform sampler2D tex,hz;void main(){vec3 c=min(texture2D(tex,v).rgb+texture2D(hz,v).rgb*.5,vec3(14.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.75,2.4,l),1.);}');
     const copyPass = pass({ tex: { value: null } }, 'uniform sampler2D tex;void main(){gl_FragColor=texture2D(tex,v);}');
     const finalPass = pass({
-      tex: { value: main.texture }, lens: { value: lens.texture }, hz: { value: haze.texture }, g0: { value: glow[0].a.texture }, g1: { value: glow[1].a.texture }, g2: { value: glow[2].a.texture }, g3: { value: glow[3].a.texture },
+      tex: { value: film.texture }, streak: { value: streak.texture }, hz: { value: haze.texture }, g0: { value: glow[0].a.texture }, g1: { value: glow[1].a.texture }, g2: { value: glow[2].a.texture }, g3: { value: glow[3].a.texture },
       exposure: { value: 1 }, t: { value: 0 }, res: { value: new THREE.Vector2() }, black: { value: 0 }
-    }, `uniform sampler2D tex,lens,hz,g0,g1,g2,g3;uniform float exposure,t,black;uniform vec2 res;
-      float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-      vec3 pic(vec2 p){vec4 b=texture2D(lens,p);return mix(texture2D(tex,p).rgb,b.rgb,smoothstep(.12,.7,b.a));}
+    }, `uniform sampler2D tex,streak,hz,g0,g1,g2,g3;uniform float exposure,t,black;uniform vec2 res;
+      
       void main(){
         vec2 c=v-.5;float r2=dot(c,c);vec2 ca=c*r2*.006;
-        vec3 x=vec3(pic(v+ca).r,pic(v).g,pic(v-ca).b);
+        vec3 x=vec3(texture2D(tex,v+ca).r,texture2D(tex,v).g,texture2D(tex,v-ca).b);
         x+=texture2D(hz,v).rgb;
         x+=(texture2D(g0,v).rgb*.30+texture2D(g1,v).rgb*.28+texture2D(g2,v).rgb*.26+texture2D(g3,v).rgb*.30)*vec3(1.,.93,.84);
+        x+=texture2D(streak,v).rgb*vec3(.55,.75,1.15)*.16;
         x*=exposure*(1.-1.15*r2);
         x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
         float l=dot(x,vec3(.2126,.7152,.0722));
         x=mix(x,x*vec3(.92,1.0,1.08),(1.-smoothstep(0.,.35,l))*.6);x=mix(x,x*vec3(1.05,1.0,.92),smoothstep(.3,.9,l));x=mix(vec3(l),x,1.06);
         x=pow(max(x,0.),vec3(1./2.2));x=mix(x,x*x*(3.-2.*x),.28);
-        float g=h(v*res+fract(t*7.13)*517.)+h(v*res*.5+fract(t*3.71)*811.)-1.;x+=g*.030*(1.-.6*l);
         gl_FragColor=vec4(x*black,1.);}`);
+    // smooths stair-stepped edges, then adds film grain on top
+    const edgePass = pass({ tex: { value: graded.texture }, res: finalPass.uniforms.res, t: finalPass.uniforms.t, black: finalPass.uniforms.black }, `uniform sampler2D tex;uniform vec2 res;uniform float t,black;
+      float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+      void main(){
+        vec2 p=1./res;vec3 m=texture2D(tex,v).rgb;float a=L(texture2D(tex,v+vec2(-p.x,-p.y)).rgb),b=L(texture2D(tex,v+vec2(p.x,-p.y)).rgb),c=L(texture2D(tex,v+vec2(-p.x,p.y)).rgb),d=L(texture2D(tex,v+p).rgb),e=L(m);
+        float lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));
+        if(hi-lo>max(.03,hi*.09)){
+          vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float k=max((a+b+c+d)*.03125,.0078);g=clamp(g/(min(abs(g.x),abs(g.y))+k),-8.,8.)*p;
+          vec3 A=.5*(texture2D(tex,v+g*(-.16667)).rgb+texture2D(tex,v+g*.16667).rgb),B=A*.5+.25*(texture2D(tex,v-g*.5).rgb+texture2D(tex,v+g*.5).rgb);float l=L(B);m=(l<lo||l>hi)?A:B;}
+        float n=h(v*res+fract(t*7.13)*517.)+h(v*res*.5+fract(t*3.71)*811.)-1.;m+=n*.024*(1.-.6*L(m))*black;
+        gl_FragColor=vec4(m,1.);}`);
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), finalPass), flat = new THREE.Scene(), eye2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     quad.frustumCulled = false;
     flat.add(quad);
@@ -756,7 +841,9 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       renderer.setSize(W, H, false);
       main.setSize(W, H);
       reflection.setSize(W >> 1, H >> 1);
-      lens.setSize(W >> 1, H >> 1);
+      for (const x of [half, lens0, lens]) x.setSize(W >> 1, H >> 1);
+      film.setSize(W, H); graded.setSize(W, H);
+      streak.setSize(W >> 3, H >> 3); streak2.setSize(W >> 3, H >> 3);
       haze.setSize(W >> 2, H >> 2);
       haze2.setSize(W >> 2, H >> 2);
       glow.forEach(g => { g.w = Math.max(1, W / g.d | 0); g.h = Math.max(1, H / g.d | 0); g.a.setSize(g.w, g.h); g.b.setSize(g.w, g.h); });
@@ -764,7 +851,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       finalPass.uniforms.res.value.set(W, H);
       camera.aspect = w / h;
       U.asp.value = w / h;
-      dustMaterial.uniforms.px.value = H * 2;
+      dustMaterial.uniforms.px.value = emberMaterial.uniforms.px.value = H * 2;
     }
     resize();
     addEventListener('resize', resize);
@@ -777,7 +864,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
 
     const noise = (t, k) => Math.sin(t * 1.7 + k) * .5 + Math.sin(t * 2.9 + k * 2.3) * .3 + Math.sin(t * 5.3 + k * 4.1) * .2;
     const FLIP = new THREE.Matrix4().makeScale(1, -1, 1), at = V(0, 0, 0);
-    function shoot(s, t, black) {
+    function aim(s, t) {
       const tall = Math.pow(Math.max(1, 1.55 / camera.aspect), .75);
       camera.fov = 2 * Math.atan(Math.tan(s.fov * Math.PI / 360) * tall) * 180 / Math.PI;
       camera.position.set(...s.pos);
@@ -789,6 +876,15 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       camera.rotateZ((s.roll || 0) + Math.sin(t * 63) * jolt * .25);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
+    }
+    const heroBefore = new THREE.Matrix4(), viewBefore = new THREE.Matrix4();
+    function heroAt(t) {
+      if (t >= 12.8) return king;
+      if (t >= 8.8) return queen;
+      return (MOVES.find(m => m.h && t >= m.t0 - .1 && t < m.t1 + .3) || {}).m || null;
+    }
+    function shoot(s, t, black, before, hero) {
+      aim(s, t);
       mirror.projectionMatrix.copy(camera.projectionMatrix);
       mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
       mirror.matrix.copy(FLIP).multiply(camera.matrixWorld).multiply(FLIP);
@@ -799,6 +895,8 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       rim.position.set(...s.rpos); rim.intensity = s.rim; rim.color.copy(lin(COLD));
       fill.intensity = s.fill * 3;
       for (const m of materials) m.envMapIntensity = (m.userData.env || .5) * s.env;
+      embers.visible = t >= TITLE;
+      emberMaterial.uniforms.t.value = t - TITLE;
       dustMaterial.uniforms.t.value = t;
       dustMaterial.uniforms.amount.value = s.kint * .3;
       puffMaterial.uniforms.lit.value = s.kint * .2;
@@ -818,27 +916,37 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       h.lp.value.copy(key.position); h.ld.value.copy(key.target.position).sub(key.position).normalize();
       h.lc.value.copy(key.color).multiplyScalar(key.intensity); h.cone.value.set(Math.cos(s.kang), Math.cos(s.kang * .45)); h.amt.value = s.vol * .42; h.t.value = t;
       draw(hazePass, haze); soften(haze, haze2, W >> 2, H >> 2);
-      draw(lensPass, lens);
+      halfPass.uniforms.px.value.set(1 / W, 1 / H);
+      draw(halfPass, half);
+      draw(lensPass, lens0);
+      draw(fillPass, lens);
+      const sh = shutterPass.uniforms;
+      sh.ip.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+      sh.old.value.copy(before || sh.old.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      sh.hero.value = hero ? 1 : 0;
+      if (hero) { hero.updateMatrixWorld(); sh.heroInv.value.copy(hero.matrixWorld).invert(); sh.heroOld.value.copy(heroBefore); }
+      draw(shutterPass, film);
       brightPass.uniforms.tex.value = lens.texture;
       glow.forEach((g, i) => {
         if (i) copyPass.uniforms.tex.value = glow[i - 1].a.texture;
         draw(i ? copyPass : brightPass, g.a);
         soften(g.a, g.b, g.w, g.h);
       });
+      softPass.uniforms.tex.value = glow[1].a.texture; softPass.uniforms.px.value.set(.012, 0); draw(softPass, streak2);
+      softPass.uniforms.tex.value = streak2.texture; softPass.uniforms.px.value.set(.045, 0); draw(softPass, streak);
       finalPass.uniforms.exposure.value = s.exp; finalPass.uniforms.t.value = t; finalPass.uniforms.black.value = black;
-      draw(finalPass, null);
+      draw(finalPass, graded);
+      draw(edgePass, null);
     }
 
     function render(t) {
+      const [a, b, fn] = SHOTS.find(s => t < s[1]), hero = heroAt(t), was = Math.max(a, t - 1 / 48);
+      pose(was);
+      if (hero) { hero.updateMatrixWorld(); heroBefore.copy(hero.matrixWorld); }
+      aim(fn(was, (was - a) / (b - a)), was);
+      viewBefore.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       pose(t);
-      const [a, b, fn] = SHOTS.find(s => t < s[1]);
-      shoot(fn(t, (t - a) / (b - a)), t, smooth(0, .7, t));
-    }
-    function idle(t) { // behind the "Play intro" button
-      pose(0);
-      const s = SHOTS[0][2](0, .55 + .1 * Math.sin(t * .25));
-      s.exp = .5;
-      shoot(s, t, smooth(0, 1.2, t));
+      shoot(fn(t, (t - a) / (b - a)), t, smooth(0, .7, t), viewBefore, hero);
     }
     // Compile every shader and upload every mesh before the first visible frame.
     pose(STRIKE + .2);
@@ -853,7 +961,7 @@ vec4 wood(vec3 p,vec3 a,vec3 b,float freq,float s){ // grain along y; rgb colour
       renderer.dispose();
       renderer.forceContextLoss();
     }
-    return { render, idle, pace, dispose };
+    return { render, pace, dispose };
   }
   if (window.CHESS_SPLASH_TEST) window.makeChessFilm = makeFilm;
 })();
