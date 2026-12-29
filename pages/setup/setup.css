@@ -1,0 +1,34 @@
+body.intro{background:#f1eee5;align-items:center}
+.intro-screen{width:100%;min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);display:grid;place-items:center}
+.setup-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);width:min(100%,850px);border:1px solid #d9dfd4;border-radius:21px;overflow:hidden;background:#fffefa;box-shadow:0 22px 60px #183b3119}
+.setup-details{display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:#183b31;color:#f5f2e9;padding:clamp(24px,5vw,44px);overflow:hidden}
+.setup-details h2{font:700 clamp(30px,5vw,48px)/1 Georgia,serif;letter-spacing:-.045em;margin-bottom:16px}
+.setup-details p{max-width:29ch;font-size:15px;line-height:1.6;color:#deebe1}
+.setup-board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1;width:min(100%,230px);align-self:center;border-width:5px;overflow:hidden;transform:rotate(-8deg);margin:12px 0}
+.setup-board span{display:grid;place-items:center;color:#332116;-webkit-text-stroke:1px var(--board-paper);paint-order:stroke fill;font:clamp(28px,7vw,58px)/1 "Segoe UI Symbol",serif}
+.setup-board span:nth-child(even){background:var(--board-hatch)}
+.setup-form{padding:clamp(20px,5vw,42px);color:#21362e}
+#setup-title{font:700 clamp(28px,5vw,42px)/1.08 Georgia,serif;letter-spacing:-.035em;text-transform:none;color:inherit;margin:0 0 24px}
+.setup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;min-inline-size:0;border:0}
+.setup-fields label,.setup-join label{display:grid;gap:6px;margin:0;color:inherit;font-weight:600}
+.setup-fields .wide{grid-column:1/-1}
+.setup-fields input,.setup-fields select,.setup-join input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid #bac8bd;border-radius:8px;background:#fff;color:var(--text);font:inherit;font-weight:400}
+.setup-form :is(input,select,button):focus-visible{outline:2px solid #416e58;outline-offset:2px}
+#setup-hint{margin:16px 0 0;color:#4e6559;font-size:14px;line-height:1.5}
+.setup-actions{display:flex;flex-wrap:wrap;gap:8px}
+.setup-actions button{margin-top:20px}
+#setup-net:empty{display:none}
+.setup-form button{min-height:42px;border-radius:8px;font-weight:600}
+#start-game,#setup-host{width:100%;background:#235242;border-color:#235242;color:#fff}
+#start-game{flex:1}
+#start-game:hover,#setup-host:hover{background:#193d31}
+#setup-online,#setup-net,#setup-cancel{margin-top:16px}
+.setup-join{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin-top:12px}
+.setup-join input{text-transform:uppercase;letter-spacing:.12em}
+@media(max-width:640px){
+  .setup-card{grid-template-columns:1fr}
+  .setup-details{padding:18px 22px}
+  .setup-details h2{margin-bottom:5px}
+  .setup-details p{max-width:none}
+  .setup-board{display:none}
+}
