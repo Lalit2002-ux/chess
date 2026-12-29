@@ -1,0 +1,121 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #fff;
+  --line: #e3e6ea;
+  --text: #1d232b;
+  --muted: #6b7480;
+  --accent: #1f4e79;
+  --piece-white: #fff3db;
+  --piece-black: #151715;
+}
+#board,
+.setup-board {
+  --board-light: #f0f1eb;
+  --board-dark: #096b46;
+  --board-edge: #17563f;
+  background: var(--board-light);
+  border-color: var(--board-edge);
+  border-style: double;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+h1 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+select,
+button {
+  font: inherit;
+  font-size: 14px;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid #d3d8de;
+  border-radius: 6px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+select {
+  width: 150px;
+}
+button:hover {
+  background: #f0f2f5;
+}
+#net,
+#setup-net {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+#net b,
+#setup-net b {
+  display: block;
+  font: 700 24px ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  color: var(--text);
+}
+button:disabled,
+select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+
+.online-option {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  
+  .online-option h3 {
+    margin: 0 0 8px;
+  }
+  
+  .online-option p {
+    margin: 0 0 14px;
+    opacity: 0.75;
+  }
+
+  .or{
+    text-align: center;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #online-choice,
+#create-room-section,
+#join-room-section {
+  display: grid;
+  gap: 12px;
+}
+
+.online-back {
+  margin-top: 8px;
+}
